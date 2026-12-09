@@ -81,6 +81,7 @@ user bool MRIntW_ChainsawCuttingWall = true;//Chainsaw shaking when cutting map 
 nosave bool MRIntW_ChainsawSmoke = true;
 nosave int MRIntW_ChainsawBlood = 0;//0 - overlay, 1 - dripping
 nosave int MRIntW_ChainsawBloodLife = 60;//How long blood stays on the saw (in seconds)
+nosave bool MRIntW_ChainsawAutoOff = false;
 nosave float MRIntW_ChainsawVolume = 1;//Chainsaw idle sound volume
 nosave float MRIntW_ChainsawRandomPitch = 0;//Chainsaw idle sound pitch randomness
 //Pistol
