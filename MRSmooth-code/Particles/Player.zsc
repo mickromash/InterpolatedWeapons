@@ -423,6 +423,27 @@ Class MRIntWeaps_PlayerProjectileParticles: MRIntWeaps_ActorEffects
 					MRSpawnParticle(Color(Col,Col,int(Col*CFRandom(.8, 1))), SmkTex, SPF_FULLBRIGHT, STYLE_None, CRandom(17, 21), CRandom(44, 46), Pos, (Actor.AngleToVector(CRandom(0, 360), CFRandom(.4, 1.4)), 3), SizeStep:CFRandom(2.7, 4));
 				}
 				if(Setting&MRIWPP_InciFire){
+					For(int i=0;i<4;i++){
+						Float Size = CFRandom(30, 40);
+						
+						Vector3 Ofst = (CFRandom(-20+Deathtick*.25, 20-DeathTick*.25),CFRandom(-20+DeathTick*.25, 20-DeathTick*.25),CFRandom(-10, 10)+DeathTick*.5);
+						
+						Vector3 Pos = Master.Pos + Ofst;
+						
+						if(Enemy){
+							Float Height = DeathTick;
+							Height = Height/50*Master.Master.Height;
+							Ofst = (CFRandom(-.8, .8)*GetDefaultByType(Master.Master.GetClass()).Radius, CFRandom(-.8, .8)*GetDefaultByType(Master.Master.GetClass()).Radius, CFRandom(0, 20)+Height);
+							Pos = Master.Master.Pos + Ofst;
+						}
+						
+						int Col[3];
+						Col[0] = 255;
+						Col[1] = CRandom(100, 200);
+						Col[2] = Col[1]*.5;
+						MRSpawnParticle(Color(Col[0],Col[1],Col[2]), ParTex, SPF_FULLBRIGHT, STYLE_Add, 5, Size, Pos, (-Ofst.XY*CFRandom(-.01, .05), CFRandom(.4, 1.4)), Alpha: CFRandom(.05, .1), SizeStep:1);
+					}
+					
 					Float Amnt = (5-DeathTick*.11)*PAmnt;
 					For(double i=0;i<Amnt;i++){
 						Float Size = CFRandom(6, 12)/((PAmnt-1)*.5+1);
@@ -483,9 +504,10 @@ Class MRIntWeaps_PlayerProjectileParticles: MRIntWeaps_ActorEffects
 		Switch(Type)
 		{
 			Case 0://Rocket
+				if(Master.GetAge()<1)Return;
 				Vector3 Diff = Master.Pos-Master.Prev;
 				
-				if(Setting&MRIWPP_RocketSmoke)For(double i=12;i<=Diff.Length()+12;i+=6){
+				if(Master.GetAge()>3 && Setting&MRIWPP_RocketSmoke)For(double i=12;i<=Diff.Length()+12;i+=6){
 					MRSpawnParticle(Color(30,30,30), SmkTex, 0, STYLE_None, 10, CRandom(25, 28), Master.Prev+(0,0,5)-Diff.Unit()*i, Accel:-Master.Vel*.01*Max(0, CRandom(-15, 10))+(0,0,.1), Alpha: .9, SizeStep:-.5);
 				}
 				if(Setting&MRIWPP_RocketFlare)MRSpawnParticle(Color(190,40,0), ParTex, SPF_FULLBRIGHT, STYLE_None, 2, CRandom(24, 35), Master.Prev+(0,0,5)-Diff.Unit()*9, Master.Vel, Alpha: .7);
@@ -532,6 +554,7 @@ Class MRIntWeaps_PlayerProjectileParticles: MRIntWeaps_ActorEffects
 				}
 				Return;
 			Case 2://BFG
+				if(Master.GetAge()<2)Return;
 				if(Setting&MRIWPP_BFGFly){
 				
 					Double Ang = VectorAngle(Master.Vel.X, Master.Vel.Y);
@@ -765,11 +788,11 @@ Extend Class MRIntWeaps_BFGBall
 			Dir = (AngleToVector(Who.AngleTo(Hit[i]), 1)*Cos(Pit4), -Sin(Pit4));
 			Offst = (AngleToVector(Who.AngleTo(Hit[i])+90, 1)*Cos(Pit4+90), -Sin(Pit4+90));
 			Double OfstVal = CFRandom(-1.5, 1.5);
-			For(float j=3;j<=Diff.Length();j+=Mult){
+			For(float j=3;j<=Diff.Length();j+=4){
 				if(OfstVal<=-1.5)OfstVal += .2;
 				else if(OfstVal>=1.5)OfstVal -= .2;
 				else OfstVal += CFRandom(-.2, .2);
-				MRSpawnParticle(Color(100,255,100), ParTex, SPF_FULLBRIGHT|SPF_REPLACE, STYLE_Add, 20, Mult*2, Who.Pos + (0,0,Height) + Dir*j + Offst*Mult*OfstVal, Alpha: .1*Mult);
+				MRSpawnParticle(Color(100,255,100), ParTex, SPF_FULLBRIGHT|SPF_REPLACE, STYLE_Add, 20, Mult, Who.Pos + (0,0,Height) + Dir*j + Offst*Mult*OfstVal, Alpha: .1*Mult);
 			}
 			
 			Mult = 1;
