@@ -80,7 +80,7 @@ Class MRIntWeaps_FlyingWeapon: VisualThinker
 		}
 	}
 	
-	Static MRIntWeaps_FlyingWeapon Throw(String Sprite, String BounceSound, Vector3 Pos=(0,0,0), Vector3 Vel=(0,0,0), Double Gravity=1, Vector2 Scale=(1,1), TranslationID Translation=0, Actor Caller=Null, Name Clas='MRIntWeaps_FlyingWeapon')
+	Static MRIntWeaps_FlyingWeapon Throw(String Sprite, String BounceSound, Vector3 Pos=(0,0,0), Vector3 Vel=(0,0,0), Double Gravity=1, Vector2 Scale=(1,1), TranslationId Translation=0, Actor Caller=Null, Name Clas='MRIntWeaps_FlyingWeapon')
 	{
 		if(Players[ConsolePlayer].Camera != Caller)Return Null;
 		
@@ -262,12 +262,12 @@ Extend Class MRIntWeaps_Chainsaw
 		if(invoker.Dropped)invoker.Dropped.Destroy();
 		
 		Vector3 Pos = (Self.Pos.XY, Player.ViewZ);
-		Pos.XY += AngleToVector(Angle, 5*Cos(abs(Pitch)));
+		Pos.XY += AngleToVector(Angle+CRandom(5, 30), 5*Cos(abs(Pitch)));
 		Pos.Z -= 5*Sin(Pitch);
 		
 		Double Strn = 8;
 		Vector3 Vel = Self.Vel;
-		Vel += AngleToVector(Angle, Strn*Cos(abs(Pitch)));
+		Vel += AngleToVector(Angle+CRandom(-40, 40), Strn*Cos(abs(Pitch)));
 		Vel.Z -= Strn*Sin(Pitch);
 
 		invoker.Dropped = MRIntWeaps_FlyingWeapon.Throw("CSAWA0", "MRIntW/ChainsawBounce", Pos, Vel, .5, Caller:Self);
@@ -320,12 +320,12 @@ Extend Class MRIntWeaps_Pistol
 		if(invoker.Dropped)invoker.Dropped.Destroy();
 		
 		Vector3 Pos = (Self.Pos.XY, Player.ViewZ);
-		Pos.XY += AngleToVector(Angle, 5*Cos(abs(Pitch)));
+		Pos.XY += AngleToVector(Angle+CRandom(5, 30), 5*Cos(abs(Pitch)));
 		Pos.Z -= 5*Sin(Pitch);
 		
 		Double Strn = 8;
 		Vector3 Vel = Self.Vel;
-		Vel += AngleToVector(Angle, Strn*Cos(abs(Pitch)));
+		Vel += AngleToVector(Angle+CRandom(-40, 40), Strn*Cos(abs(Pitch)));
 		Vel.Z -= Strn*Sin(Pitch);
 
 		invoker.Dropped = MRIntWeaps_FlyingWeapon.Throw(invoker.IsRifle?"RIFAA0":"PISTA0",invoker.IsRifle? "MRIntW/RifleBounce":"MRIntW/PistolBounce", Pos, Vel, invoker.IsRifle?.3:.2, (.8, .8), Caller:Self);
@@ -353,12 +353,12 @@ Extend Class MRIntWeaps_Shotgun
 		if(invoker.Dropped)invoker.Dropped.Destroy();
 		
 		Vector3 Pos = (Self.Pos.XY, Player.ViewZ);
-		Pos.XY += AngleToVector(Angle, 5*Cos(abs(Pitch)));
+		Pos.XY += AngleToVector(Angle+CRandom(5, 30), 5*Cos(abs(Pitch)));
 		Pos.Z -= 5*Sin(Pitch);
 		
 		Double Strn = 8;
 		Vector3 Vel = Self.Vel;
-		Vel += AngleToVector(Angle, Strn*Cos(abs(Pitch)));
+		Vel += AngleToVector(Angle+CRandom(-40, 40), Strn*Cos(abs(Pitch)));
 		Vel.Z -= Strn*Sin(Pitch);
 
 		invoker.Dropped = MRIntWeaps_FlyingWeapon.Throw("SHOTA0", "MRIntW/ShotgunBounce", Pos, Vel, .4, Caller:Self);
@@ -386,12 +386,12 @@ Extend Class MRIntWeaps_Chaingun
 		if(invoker.Dropped)invoker.Dropped.Destroy();
 		
 		Vector3 Pos = (Self.Pos.XY, Player.ViewZ);
-		Pos.XY += AngleToVector(Angle, 5*Cos(abs(Pitch)));
+		Pos.XY += AngleToVector(Angle+CRandom(5, 30), 5*Cos(abs(Pitch)));
 		Pos.Z -= 5*Sin(Pitch);
 		
 		Double Strn = 8;
 		Vector3 Vel = Self.Vel;
-		Vel += AngleToVector(Angle, Strn*Cos(abs(Pitch)));
+		Vel += AngleToVector(Angle+CRandom(-40, 40), Strn*Cos(abs(Pitch)));
 		Vel.Z -= Strn*Sin(Pitch);
 
 		invoker.Dropped = MRIntWeaps_FlyingWeapon.Throw("MGUNA0", "MRIntW/ChaingunBounce", Pos, Vel, .7, Caller:Self);
@@ -404,7 +404,7 @@ Extend Class MRIntWeaps_Chaingun
 				A_DropWeapon();
 				A_ClearOverlays(Muzzle0, Lay1-1);
 				A_ClearOverlays(Lay1+1, AnimLay);
-				A_ClearOverlays(Lay2, Lay2);
+				A_ClearOverlays(Hand1, Lay2);
 				A_GiveInventory("MRIntWeaps_DyingAnimation");
 			}
 			Stop;
@@ -419,12 +419,12 @@ Extend Class MRIntWeaps_RocketLauncher
 		if(invoker.Dropped)invoker.Dropped.Destroy();
 		
 		Vector3 Pos = (Self.Pos.XY, Player.ViewZ);
-		Pos.XY += AngleToVector(Angle, 5*Cos(abs(Pitch)));
+		Pos.XY += AngleToVector(Angle+CRandom(5, 30), 5*Cos(abs(Pitch)));
 		Pos.Z -= 5*Sin(Pitch);
 		
 		Double Strn = 8;
 		Vector3 Vel = Self.Vel;
-		Vel += AngleToVector(Angle, Strn*Cos(abs(Pitch)));
+		Vel += AngleToVector(Angle+CRandom(-40, 40), Strn*Cos(abs(Pitch)));
 		Vel.Z -= Strn*Sin(Pitch);
 
 		invoker.Dropped = MRIntWeaps_FlyingWeapon.Throw("LAUNA0", "MRIntW/RocketLauncherBounce", Pos, Vel, .6, Caller:Self);
@@ -434,6 +434,7 @@ Extend Class MRIntWeaps_RocketLauncher
 	{
 		GunDie:
 			TNT1 A 0 {
+				A_ClearOverlays(LayHand, Lay3);
 				A_DropWeapon();
 				A_GiveInventory("MRIntWeaps_DyingAnimation");
 			}
@@ -449,12 +450,12 @@ Extend Class MRIntWeaps_PlasmaRifle
 		if(invoker.Dropped)invoker.Dropped.Destroy();
 		
 		Vector3 Pos = (Self.Pos.XY, Player.ViewZ);
-		Pos.XY += AngleToVector(Angle, 5*Cos(abs(Pitch)));
+		Pos.XY += AngleToVector(Angle+CRandom(5, 30), 5*Cos(abs(Pitch)));
 		Pos.Z -= 5*Sin(Pitch);
 		
 		Double Strn = 8;
 		Vector3 Vel = Self.Vel;
-		Vel += AngleToVector(Angle, Strn*Cos(abs(Pitch)));
+		Vel += AngleToVector(Angle+CRandom(-40, 40), Strn*Cos(abs(Pitch)));
 		Vel.Z -= Strn*Sin(Pitch);
 
 		invoker.Dropped = MRIntWeaps_FlyingWeapon.Throw("PLASA0", "MRIntW/PlasmaRifleBounce", Pos, Vel, .4, Caller:Self);
@@ -481,12 +482,12 @@ Extend Class MRIntWeaps_BFG9000
 		if(invoker.Dropped)invoker.Dropped.Destroy();
 		
 		Vector3 Pos = (Self.Pos.XY, Player.ViewZ);
-		Pos.XY += AngleToVector(Angle, 5*Cos(abs(Pitch)));
+		Pos.XY += AngleToVector(Angle+CRandom(5, 30), 5*Cos(abs(Pitch)));
 		Pos.Z -= 5*Sin(Pitch);
 		
 		Double Strn = 8;
 		Vector3 Vel = Self.Vel;
-		Vel += AngleToVector(Angle, Strn*Cos(abs(Pitch)));
+		Vel += AngleToVector(Angle+CRandom(-40, 40), Strn*Cos(abs(Pitch)));
 		Vel.Z -= Strn*Sin(Pitch);
 
 		invoker.Dropped = MRIntWeaps_FlyingWeapon.Throw("BFUGA0", "MRIntW/BFG9000Bounce", Pos, Vel, Caller:Self, Clas: 'MRIntWeaps_FlyingBFG');
@@ -514,12 +515,12 @@ Extend Class MRIntWeaps_ID24Incinerator
 		if(invoker.Dropped)invoker.Dropped.Destroy();
 		
 		Vector3 Pos = (Self.Pos.XY, Player.ViewZ);
-		Pos.XY += AngleToVector(Angle, 5*Cos(abs(Pitch)));
+		Pos.XY += AngleToVector(Angle+CRandom(5, 30), 5*Cos(abs(Pitch)));
 		Pos.Z -= 5*Sin(Pitch);
 		
 		Double Strn = 8;
 		Vector3 Vel = Self.Vel;
-		Vel += AngleToVector(Angle, Strn*Cos(abs(Pitch)));
+		Vel += AngleToVector(Angle+CRandom(-40, 40), Strn*Cos(abs(Pitch)));
 		Vel.Z -= Strn*Sin(Pitch);
 
 		invoker.Dropped = MRIntWeaps_FlyingWeapon.Throw("INCNA0", "MRIntW/RocketLauncherBounce", Pos, Vel, .5, Caller:Self);
@@ -546,12 +547,12 @@ Extend Class MRIntWeaps_ID24CalamityBlade
 		if(invoker.Dropped)invoker.Dropped.Destroy();
 		
 		Vector3 Pos = (Self.Pos.XY, Player.ViewZ);
-		Pos.XY += AngleToVector(Angle, 5*Cos(abs(Pitch)));
+		Pos.XY += AngleToVector(Angle+CRandom(5, 30), 5*Cos(abs(Pitch)));
 		Pos.Z -= 5*Sin(Pitch);
 		
 		Double Strn = 8;
 		Vector3 Vel = Self.Vel;
-		Vel += AngleToVector(Angle, Strn*Cos(abs(Pitch)));
+		Vel += AngleToVector(Angle+CRandom(-40, 40), Strn*Cos(abs(Pitch)));
 		Vel.Z -= Strn*Sin(Pitch);
 
 		invoker.Dropped = MRIntWeaps_FlyingWeapon.Throw("CBLDA0", "MRIntW/RocketLauncherBounce", Pos, Vel, .7, Caller:Self);
@@ -583,7 +584,7 @@ Class MRIntWeaps_DyingAnimation: CustomInventory
 	
 	Override Void DoEffect()
 	{
-		if(Owner.Health>0 || InStateSequence(Owner.CurState, Owner.FindState("XDeath")) || InStateSequence(Owner.CurState, Owner.FindState("XDeath1"))){
+		if(Owner.Health>0){// || InStateSequence(Owner.CurState, Owner.FindState("XDeath")) || InStateSequence(Owner.CurState, Owner.FindState("XDeath1"))){
 			RemoveSelf = true;
 			Owner.UseInventory(Self);
 			Destroy();
@@ -696,9 +697,18 @@ Class MRIntWeaps_DyingAnimation: CustomInventory
 			}
 			Wait;
 		RightHandDead3:
-			MRD1 G 1 {
+			MRD1 K 1 {
 				A_GlovesColor();
 				A_OverlayFlags(Lay1, PSPF_FLIP, true);
+				A_OverlayOffset(Lay1, 240-DeltaAngle(Angle, invoker.DeadAngle)*3, abs(DeltaAngle(Angle, invoker.DeadAngle)*.6)+(Player.ViewZ-FloorZ)*6, WOF_INTERPOLATE);
+				A_OverlayRotate(Lay1, 10-DeltaAngle(Angle, invoker.DeadAngle)*.2);
+				A_OverlayScale(Lay1, 1.3, 1);
+			}
+			#### # 0 A_Jumpif(invoker.GetAge()>60 || CRandom(0, 60)==0, 1);
+			Loop;
+			MRD1 G 1 {
+				A_GlovesColor();
+				A_OverlayFlags(Lay1, PSPF_FLIP|PSPF_INTERPOLATE, true);
 				A_OverlayOffset(Lay1, 240-DeltaAngle(Angle, invoker.DeadAngle)*3, abs(DeltaAngle(Angle, invoker.DeadAngle)*.6)+(Player.ViewZ-FloorZ)*6, WOF_INTERPOLATE);
 				A_OverlayRotate(Lay1, 10-DeltaAngle(Angle, invoker.DeadAngle)*.2);
 				A_OverlayScale(Lay1, 1.3, 1);
@@ -760,9 +770,19 @@ Class MRIntWeaps_DyingAnimation: CustomInventory
 			}
 			Wait;
 		LeftHandDead3:
+			MRD1 K 1 {
+				A_GlovesColor();
+				A_OverlayFlags(Lay1, PSPF_FLIP, false);
+				A_OverlayOffset(Lay2, 0-DeltaAngle(Angle, invoker.DeadAngle)*3, abs(DeltaAngle(Angle, invoker.DeadAngle)*.6)+(Player.ViewZ-FloorZ)*6, WOF_INTERPOLATE);
+				A_OverlayRotate(Lay2, 10+DeltaAngle(Angle, invoker.DeadAngle)*.2);
+				A_OverlayScale(Lay2, 1.3, 1);
+			}
+			#### # 0 A_Jumpif(invoker.GetAge()>60 || CRandom(0, 60)==0, 1);
+			Loop;
 			MRD1 G 1 {
 				A_GlovesColor();
 				A_OverlayFlags(Lay2, PSPF_FLIP, false);
+				A_OverlayFlags(Lay2, PSPF_INTERPOLATE, !Player.FindPSprite(Lay2).FirstTic);
 				A_OverlayOffset(Lay2, 0-DeltaAngle(Angle, invoker.DeadAngle)*3, abs(DeltaAngle(Angle, invoker.DeadAngle)*.6)+(Player.ViewZ-FloorZ)*6, WOF_INTERPOLATE);
 				A_OverlayRotate(Lay2, 10+DeltaAngle(Angle, invoker.DeadAngle)*.2);
 				A_OverlayScale(Lay2, 1.3, 1);
