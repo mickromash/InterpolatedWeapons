@@ -75,6 +75,7 @@ OptionMenu "MRIntWeaps_SoundMenu"
 	StaticText ""
 	Slider "$MRIntW_CasingsVolume", "MRIntW_CasingsVolume", 0, 2, .1, 2
 	StaticText ""
+	Option "$MRintW_ChainsawAutoOff", "MRintW_ChainsawAutoOff", "YesNo"
 	Slider "$MRIntW_ChainsawVolume", "MRIntW_ChainsawVolume", 0, 1, .1
 	Slider "$MRIntW_ChainsawRandomPitch", "MRIntW_ChainsawRandomPitch", 0, 10, 1
 	StaticText ""

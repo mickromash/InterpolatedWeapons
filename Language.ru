@@ -182,6 +182,7 @@ MRIntW_SurfacePunchRecoil = "Отдача при ударе стены с бер
 MRIntW_ChainsawStart = "Анимация включения";
 MRIntW_ChainsawCutting = "Улучшенная анимация распиливания";
 MRIntW_ChainsawCuttingWall = "Тряска бензопилы при распиливании поверхностей";
+MRintW_ChainsawAutoOff = "Авто-отключение пилы";
 MRIntW_ChainsawSmoke = "Дым от пилы";
 MRIntW_ChainsawBlood0 = "Кровь на пиле";
 MRIntW_ChainsawBlood1 = "Капающая кровь";

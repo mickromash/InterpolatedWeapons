@@ -181,6 +181,7 @@ MRIntW_SurfacePunchRecoil = "Kickback from punching surface with berserk";
 MRIntW_ChainsawStart = "Starting animation";
 MRIntW_ChainsawCutting = "Improved chainsaw cutting animation";
 MRIntW_ChainsawCuttingWall = "Chainsaw surface cutting shaking";
+MRintW_ChainsawAutoOff = "Chainsaw turns off";
 MRIntW_ChainsawSmoke = "Chainsaw smoke";
 MRIntW_ChainsawBlood0 = "Blood on the chainsaw";
 MRIntW_ChainsawBlood1 = "Blood dripping";
