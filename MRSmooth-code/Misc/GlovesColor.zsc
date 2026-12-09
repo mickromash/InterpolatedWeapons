@@ -6,7 +6,7 @@ Extend Class MRIntWeaps_Fist
 {
 	Color GlovesShades, GlovesLights,
 		GlovesFireShades, GlovesFireLights, TargetColor;
-	TranslationID GlovesTrans, RifleGlovesTrans, PistolGlovesTrans;
+	TranslationId GlovesTrans, RifleGlovesTrans, PistolGlovesTrans;
 	int GlovesColor, ColDir, ColDir2;
 	Bool ColIncrea;
 	Actor LastActor;

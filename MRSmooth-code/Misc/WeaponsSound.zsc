@@ -125,7 +125,7 @@ Extend Class MRIntWeaps_Chainsaw
 	static void DoReadyWeaponToFire (PlayerPawn pawn, bool prim, bool alt)
 	{
 		let player = pawn.player;
-		let weapon = player.ReadyWeapon;
+		let weapon = MRIntWeaps_Chainsaw(player.ReadyWeapon);
 		
 		if(!weapon)return;
 
@@ -142,7 +142,7 @@ Extend Class MRIntWeaps_Chainsaw
 			if(!weapon.bReadySndHalf || random[WpnReadySnd]() < 128){
 				Double Pitch = i_timescale;
 				if(PSP2)Pitch *= (1+(PSP2.Scale.X-1)*MRIntW_ChainsawRandomPitch);
-				pawn.A_StartSound(weapon.ReadySound, CHAN_WEAPON, Volume:MRIntW_ChainsawVolume, pitch:Pitch);
+				if(weapon.SawSpeed>0 || !MRIntW_ChainsawAutoOff)pawn.A_StartSound(weapon.ReadySound, CHAN_WEAPON, Volume:MRIntW_ChainsawVolume, pitch:Pitch);
 			}
 		}
 
@@ -324,7 +324,7 @@ Extend Class MRIntWeaps_Pistol
 Extend Class MRIntWeaps_Shotgun
 {
 	Bool CustomSound;
-	String SndSelect, SndDeselect, SndReady, SndFire, SndRaise, SndPump, SndPumpDown, SndPumpUp;
+	String SndSelect, SndDeselect, SndReady, SndFire, SndRaise, SndPump, SndPumpDown, SndPumpUp, SndLoad;
 	
 	Override Void MarkPrecacheSounds()
 	{
@@ -337,6 +337,7 @@ Extend Class MRIntWeaps_Shotgun
 		MarkSound(SndPump);
 		MarkSound(SndPumpDown);
 		MarkSound(SndPumpUp);
+		MarkSound(SndLoad);
 	}
 	
 	Void SetupSounds()
@@ -365,6 +366,7 @@ Extend Class MRIntWeaps_Shotgun
 				SndRaise = "MRIntW/ShotgunRaise";
 				SndPumpDown = "MRIntW/HQ/ShotgunPumpDown";
 				SndPumpUp = "MRIntW/HQ/ShotgunPumpUp";
+				SndLoad = "MRIntW/HQ/ShotgunLoad";
 				Return;
 			}
 		}
@@ -373,12 +375,41 @@ Extend Class MRIntWeaps_Shotgun
 		
 		SndFire = "MRIntW/ShotgunFire";
 		SndPump = "MRIntW/ShotgunPump";
+		SndLoad = "MRIntW/ShotgunLoad";
+	}
+}
+
+Class MRF3Actor_IntShtg_Tic: Actor{}//Adds object to list. Name must start with "MRF3Actor_", got container name in the middle and end with "_Frame" if container updates data every frame, or draws something on screen by itself; or "_Tic" if it only sends data every game tic.
+Class MRF3Class_IntShtg_Tic: Object ui//Contains information that will be drawn when F3. Name must start with "MRF3Class_" and end with container name
+{
+	Override Void OnDestroy()//Sends that information
+	{
+		if(!Players[ConsolePlayer].Camera)Return;
+		if(StatusBar.artiflashTick==-1)StatusBar.artiflashTick = 2;//On function first call or on object destroy (in this case sends strings amount)
+		else
+		{
+			String Com = "MRF3_String";//Separates from other Interface events
+			String Side = "MRF3SideL";//On which screen side
+			Let Plr = Players[ConsolePlayer].mo;
+			if(!Plr)Return;
+			if(!MRIntWeaps_Shotgun(Plr.Player.ReadyWeapon))Return;
+			
+			Switch(StatusBar.artiflashTick)//String number
+			{
+				Case 0:
+					EventHandler.SendInterfaceEvent(ConsolePlayer, Com..Side.."Empty: "..MRIntWeaps_Shotgun(Plr.Player.ReadyWeapon).ChamEmpty.."");
+					Break;
+				Case 1:
+					EventHandler.SendInterfaceEvent(ConsolePlayer, Com..Side.."Ejected: "..MRIntWeaps_Shotgun(Plr.Player.ReadyWeapon).Ejected.."");
+					Break;
+			}
+		}
 	}
 }
 
 Extend Class MRIntWeaps_Chaingun
 {
-	String SndSelect, SndDeselect, SndReady, SndFire, SndReload;
+	String SndSelect, SndDeselect, SndReady, SndFire, SndReload, SndThrow, SndCatch, SndCatchFail;
 	
 	Override Void MarkPrecacheSounds()
 	{
@@ -395,6 +426,7 @@ Extend Class MRIntWeaps_Chaingun
 		Bool Custom = CVar.FindCVar("MRIntW_SoundAddon") && CVar.FindCVar("MRIntW_ChaingunSound") && CVar.FindCVar("MRIntW_ChaingunSound").GetBool();
 		
 		if(CVar.FindCVar("MRIntW_SoundAddon")){
+			
 			if(CVar.FindCVar("MRIntW_SwitchSounds").GetBool()){
 				SndSelect = "MRIntW/ChaingunSelect";
 				SndDeselect = "MRIntW/ChaingunDeselect";
@@ -424,7 +456,7 @@ Extend Class MRIntWeaps_Chaingun
 
 Extend Class MRIntWeaps_RocketLauncher
 {
-	String SndSelect, SndDeselect, SndFire, SndReload, SndReload2;
+	String SndSelect, SndDeselect, SndFire, SndReload, SndReload2, SndThrow, SndCatch, SndCatchFail;
 	
 	Override Void MarkPrecacheSounds()
 	{
@@ -434,11 +466,18 @@ Extend Class MRIntWeaps_RocketLauncher
 		MarkSound(SndFire);
 		MarkSound(SndReload);
 		MarkSound(SndReload2);
+		MarkSound(SndThrow);
+		MarkSound(SndCatch);
+		MarkSound(SndCatchFail);
 	}
 	
 	Void SetupSounds()
 	{
 		if(CVar.FindCVar("MRIntW_SoundAddon")){
+			SndThrow = "MRIntW/RocketThrow";
+			SndCatch = "MRIntW/RocketCatch";
+			SndCatchFail = "MRIntW/RocketCatchFail";
+			
 			if(CVar.FindCVar("MRIntW_SwitchSounds").GetBool()){
 				SndSelect = "MRIntW/RocketSelect";
 				SndDeselect = "MRIntW/RocketDeselect";
@@ -458,6 +497,9 @@ Extend Class MRIntWeaps_RocketLauncher
 				SndFire = "MRIntW/HQ/RLFire";
 				SndReload = "MRIntW/HQ/RLLoad";
 				SndReload2 = "MRIntW/HQ/RLLoad2";
+				SndThrow = "MRIntW/HQ/RocketThrow";
+				SndCatch = "MRIntW/HQ/RocketCatch";
+				SndCatchFail = "MRIntW/HQ/RocketCatchFail";
 				Return;
 			}
 		}
@@ -470,7 +512,8 @@ Extend Class MRIntWeaps_RocketLauncher
 
 Extend Class MRIntWeaps_Plasmarifle
 {
-	String SndSelect, SndDeselect, SndFire, SndReload, SndReload2;
+	String SndSelect, SndDeselect, SndFire, SndReload, SndReload2, 
+		SndPushed, SndThrew, SndInsert, SndPushing, SndHolding;
 	
 	Override Void MarkPrecacheSounds()
 	{
@@ -480,10 +523,21 @@ Extend Class MRIntWeaps_Plasmarifle
 		MarkSound(SndFire);
 		MarkSound(SndReload);
 		MarkSound(SndReload2);
+		MarkSound(SndPushed);
+		MarkSound(SndThrew);
+		MarkSound(SndInsert);
+		MarkSound(SndPushing);
+		MarkSound(SndHolding);
 	}
 	
 	Void SetupSounds()
 	{
+		SndPushed = "MRIntW/PlasmaRiflePushed";
+		SndThrew = "MRIntW/PlasmaRifleThrew";
+		SndInsert = "MRIntW/PlasmaRifleInsert";
+		SndPushing = "MRIntW/PlasmaRiflePushing";
+		SndHolding = "MRIntW/PlasmaRifleHolding";
+		
 		if(CVar.FindCVar("MRIntW_SoundAddon")){
 			if(CVar.FindCVar("MRIntW_SwitchSounds").GetBool()){
 				SndSelect = "MRIntW/PlasmaSelect";
@@ -516,7 +570,7 @@ Extend Class MRIntWeaps_Plasmarifle
 
 Extend Class MRIntWeaps_BFG9000
 {
-	String SndSelect, SndDeselect, SndFire, SndReload, SndReload2, SndReload3, SndCharge;
+	String SndSelect, SndDeselect, SndFire, SndReload, SndReload2, SndReload3, SndCharge, SndHit;
 	
 	Override Void MarkPrecacheSounds()
 	{
@@ -528,6 +582,7 @@ Extend Class MRIntWeaps_BFG9000
 		MarkSound(SndReload2);
 		MarkSound(SndReload3);
 		MarkSound(SndCharge);
+		MarkSound(SndHit);
 	}
 	
 	Void SetupSounds()
@@ -555,6 +610,7 @@ Extend Class MRIntWeaps_BFG9000
 				SndReload = "MRIntW/HQ/BFGReload";
 				SndReload2 = "MRIntW/HQ/BFGReload2";
 				SndReload2 = "MRIntW/HQ/BFGReload3";
+				SndHit = "MRIntW/HQ/FistPunchWallKnuckles";
 				Return;
 			}
 		}
@@ -563,6 +619,7 @@ Extend Class MRIntWeaps_BFG9000
 		SndReload = "MRIntW/BFGReload";
 		SndReload2 = "MRIntW/BFGReload2";
 		SndReload2 = "MRIntW/BFGReload3";
+		SndHit = "MRIntW/FistPunchWallKnuckles";
 	}
 }
 
@@ -614,7 +671,7 @@ Extend Class MRIntWeaps_ID24Incinerator
 
 Extend Class MRIntWeaps_ID24CalamityBlade
 {
-	String SndSelect, SndDeselect, SndCharge, SndFire, SndHit;
+	String SndSelect, SndDeselect, SndCharge, SndFire, SndHit, SndHolding;
 	
 	Override Void MarkPrecacheSounds()
 	{
@@ -624,10 +681,13 @@ Extend Class MRIntWeaps_ID24CalamityBlade
 		MarkSound(SndCharge);
 		MarkSound(SndFire);
 		MarkSound(SndHit);
+		MarkSound(SndHolding);
 	}
 	
 	Void SetupSounds()
 	{
+		SndHolding = "MRIntW/CalamityPull";
+		
 		if(CVar.FindCVar("MRIntW_SoundAddon")){
 			if(CVar.FindCVar("MRIntW_SwitchSounds").GetBool()){
 				SndSelect = "MRIntW/CalamitySelect";
