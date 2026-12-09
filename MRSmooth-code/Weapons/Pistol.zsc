@@ -476,7 +476,7 @@ Class MRIntWeaps_Pistol: Pistol Replaces Pistol
 			}
 			#### # 0 A_StartSound(invoker.SndPReload, CHAN_AUTO, pitch:i_timescale*CFRandom(.95, 1.05));
 			#### EDDIB 1 {
-				A_OverlayMoveTo(Lay1, -2, 33, .7);
+				A_OverlayMoveTo(Lay1, 1, 33, .7);
 				A_OverlayScale(Lay1, .01, .01, WOF_ADD);
 				A_OverlayRotate(Lay1, .8, WOF_ADD);
 				invoker.SwitchState--;
@@ -615,7 +615,8 @@ Class MRIntWeaps_Pistol: Pistol Replaces Pistol
 				}
 			}
 			#### # 0 A_JumpIf(invoker.Reload, "GunFireEmpty");
-			#### FJG 1{
+			#### # 0 A_JumpIf(invoker.SecondHand || CRandom(0, 3)==0, 5);
+			#### FGE 1{
 				Double Recover = .5;
 				if(invoker.SecondHand)Recover = .6;
 				Player.GetPSprite(Lay1).Scale.X -= Clamp(Player.GetPSprite(Lay1).Scale.X-1+invoker.RecMis, 0, invoker.SecondHand?.03:.04);
@@ -634,7 +635,33 @@ Class MRIntWeaps_Pistol: Pistol Replaces Pistol
 				
 				A_FireSmoke(.4);
 			}
-			#### EDKBHH 1{
+			#### # 0 A_JumpIf(True, 4);
+			#### FJG 1{
+				if(invoker.SecondHand){
+					if(Player.GetPSprite(Lay1).Frame == 5)Player.GetPSprite(Lay1).Frame = 10;
+					else if(Player.GetPSprite(Lay1).Frame == 9)Player.GetPSprite(Lay1).Frame = 8;
+					else Player.GetPSprite(Lay1).Frame = 1;
+				}
+				Double Recover = .5;
+				if(invoker.SecondHand)Recover = .6;
+				Player.GetPSprite(Lay1).Scale.X -= Clamp(Player.GetPSprite(Lay1).Scale.X-1+invoker.RecMis, 0, invoker.SecondHand?.03:.04);
+				Player.GetPSprite(Lay1).Scale.Y = Player.GetPSprite(Lay1).Scale.X;
+				Player.GetPSprite(Lay1).X *= Recover;
+				Player.GetPSprite(Lay1).Y = -invoker.RecMis*2+(Player.GetPSprite(Lay1).Y-invoker.RecMis*2)*Recover;
+				if(invoker.SecondHand)Player.GetPSprite(Lay1).Rotation *= Recover;
+				else A_OverlayRotate(Lay1, -invoker.RecRot*CFRandom(1.4, 1.5), WOF_ADD);
+				
+				if(Player.FindPSprite(Lay2)){
+					Player.GetPSprite(Lay2).Scale = Player.GetPSprite(Lay1).Scale;
+					Player.GetPSprite(Lay2).Rotation = Player.GetPSprite(Lay1).Rotation;
+					Player.GetPSprite(Lay2).X = Player.GetPSprite(Lay1).X;
+					Player.GetPSprite(Lay2).Y = Player.GetPSprite(Lay1).Y;
+				}
+				
+				A_FireSmoke(.4);
+			}
+			#### # 0 A_JumpIf(invoker.SecondHand, 4);
+			#### EDIBHH 1{
 				Double Recover = .3;
 				if(invoker.SecondHand)Recover = .3;
 				Player.GetPSprite(Lay1).Scale.X = 1-invoker.RecMis+(Player.GetPSprite(Lay1).Scale.X-1+invoker.RecMis)*Recover;
@@ -721,25 +748,28 @@ Class MRIntWeaps_Pistol: Pistol Replaces Pistol
 			P1SF D 1 BRIGHT {
 				A_OverlayScale(Lay4, .85, .85);
 				A_OverlayPivot(Lay4, .5, 1);
-				A_OverlayFlags(Lay4, PSPF_RENDERSTYLE|PSPF_ALPHA, true);
+				A_OverlayFlags(Lay4, PSPF_FORCESTYLE|PSPF_FORCEALPHA|PSPF_RENDERSTYLE|PSPF_ALPHA, true);
 				A_OverlayFlags(Lay4, PSPF_MIRROR|PSPF_FLIP, invoker.LeftHanded);
 				A_OverlayRenderStyle(Lay4, STYLE_ColorAdd);
 				if(GetCVar("MRIntW_NoMuzzleFlash"))A_OverlayRenderStyle(OverlayId(), STYLE_None);
 			}
 			#### E 1 BRIGHT A_OverlayScale(Lay4, 1, 1, WOF_INTERPOLATE);
-			P1SF EF 1 BRIGHT A_OverlayFlags(Lay4, PSPF_INTERPOLATE, !Player.GetPSprite(Lay4).FirstTic);
-			#### FFF 1 BRIGHT {Player.GetPSprite(Lay4).Scale *= .6;}
+			P1SF ED 1 BRIGHT A_OverlayFlags(Lay4, PSPF_INTERPOLATE, !Player.GetPSprite(Lay4).FirstTic);
+			#### DD 1 BRIGHT {
+				A_OverlayPivot(Lay4, .5, .8);
+				Player.GetPSprite(Lay4).Scale *= .6;
+			}
 			Stop;
 		GunMuzzleFlashFlare:
 			#### # 0 A_JumpIf(invoker.IsRifle, "RifleMuzzleFlashFlare");
 			NSHS B 1 BRIGHT{
-				if(GetRenderStyle()!=STYLE_Normal && Alpha<1 && GetCVar("r_drawfuzz")!=0){//Not drawing overlays if got partial invisibility and fuzz mode is not set to tranlsucent
-					A_OverlayRenderStyle(OverlayID(), STYLE_None);
-				}
-				else {
+				//if(GetRenderStyle()!=STYLE_Normal && Alpha<1 && GetCVar("r_drawfuzz")!=0){//Not drawing overlays if got partial invisibility and fuzz mode is not set to tranlsucent
+				//	A_OverlayRenderStyle(OverlayID(), STYLE_None);
+				//}
+				//else {
 					A_OverlayRenderStyle(OverlayId(), STYLE_ADD);
 					A_OverlayAlpha(OverlayId(), CFRandom(.15, .4));
-				}
+				//}
 				if(!MRIntW_FlashFlare)A_OverlayRenderStyle(OverlayId(), STYLE_NONE);
 				
 				A_OverlayTranslation(OverlayId(), "MrIntWParFlash");
@@ -807,17 +837,25 @@ Class MRIntWeaps_Pistol: Pistol Replaces Pistol
 			}
 			Loop;
 		SecondHandHoldUnder:
-			P2SG B 1{
+			P1SG Y 1{
 				A_GlovesColor();
 				A_OverlayOffset(SHand, Player.GetPSprite(Lay1).X, Player.GetPSprite(Lay1).Y);
 				A_OverlayRotate(SHand, Player.GetPSprite(Lay1).Rotation);
 				Player.GetPSprite(SHand).Scale = Player.GetPSprite(Lay1).Scale;
 				A_OverlayFlags(SHand, PSPF_MIRROR|PSPF_FLIP, invoker.LeftHanded);//Left or right handed
+				A_OverlayFlags(SHand, PSPF_FORCESTYLE|PSPF_RENDERSTYLE|PSPF_FORCEALPHA|PSPF_ALPHA, true);
+				A_OverlayRenderStyle(SHand, STYLE_None);
 			}
-			P2SG B 1 A_DoSecondHandHold(SHand);
+			P1SG Y 1 {
+				if(GetRenderStyle()!=STYLE_Normal && Alpha<1 && GetCVar("r_drawfuzz")!=0){//Not drawing overlays if got partial invisibility and fuzz mode is not set to tranlsucent
+					A_OverlayRenderStyle(SHand, STYLE_None);
+				}
+				else A_OverlayRenderStyle(SHand, STYLE_Normal);
+				A_DoSecondHandHold(SHand);
+			}
 			Wait;
 		SecondHandHold:
-			P2SG A 1{
+			P1SG X 1{
 				A_GlovesColor();
 				A_OverlayFlags(SHand2, PSPF_MIRROR|PSPF_FLIP, invoker.LeftHanded);//Left or right handed
 				
@@ -825,10 +863,11 @@ Class MRIntWeaps_Pistol: Pistol Replaces Pistol
 				A_OverlayRotate(SHand2, Player.GetPSprite(Lay1).Rotation);
 				Player.GetPSprite(SHand2).Scale = Player.GetPSprite(Lay1).Scale;
 			}
-			P2SG A 1 A_DoSecondHandHold();
+			P1SG X 1 A_DoSecondHandHold();
 			Wait;
 		SecondHandLower:
 			MRD1 H 1{
+				A_OverlayRenderStyle(SHand, GetRenderStyle());
 				A_DoVanillaDisplay();
 				A_ClearOverlays(SHand2, SHand2);
 				invoker.SecondHand = false;
@@ -1081,7 +1120,7 @@ Class MRIntWeaps_Pistol: Pistol Replaces Pistol
 			Wait;
 		
 		HandPointingFromHold:
-			P2SG C 0 {
+			P1SG Z 0 {
 				Player.GetPSprite(SHand2).X -= 12;
 				Player.GetPSprite(SHand2).OldX -= 10;
 				Player.GetPSprite(SHand2).OldY += 32;
@@ -1096,7 +1135,7 @@ Class MRIntWeaps_Pistol: Pistol Replaces Pistol
 			}
 			Goto HandPointing;
 		HandPointingStart:
-			P2SG C 0 {
+			P1SG Z 0 {
 				A_GlovesColor();
 				Player.GetPSprite(SHand2).bMirror = Player.GetPSprite(SHand2).bFlip = Player.GetPSprite(Lay1).bMirror;
 				
@@ -1259,7 +1298,11 @@ Class MRIntWeaps_Pistol: Pistol Replaces Pistol
 				A_Overlay(Lay2, "GunLight");
 				A_Overlay(Lay3, "GunMuzzleFlashFlare");
 				A_Overlay(Lay4, "GunFlash");
-				if(GetCVar("MRIntW_Recoil")){invoker.Recoil=1.25;A_SetPitch(Pitch-1.25*GetCVar("MRIntW_RecoilAmount"), GetCVar("MRIntW_RecoilRecover")?0:SPF_INTERPOLATE);}//Recoil
+				//Recoil
+				if(GetCVar("MRIntW_Recoil")){
+					invoker.Recoil=1.25;
+					A_SetPitch(Pitch-1.25*GetCVar("MRIntW_RecoilAmount"), GetCVar("MRIntW_RecoilRecover")?0:SPF_INTERPOLATE);
+				}
 			}
 			#### C 4 {invoker.IncreaseSmoke();}
 			#### B 4 {if(!GetCVar("MRIntW_InstantFire")||MRIntW_FastPistol)A_SetTics(0);else if(Player.GetPSprite(Lay1).Tics<4)A_WeaponReady(WRF_NOFIRE);}
