@@ -9,7 +9,9 @@ class MRIntWeaps_RocketLauncher : RocketLauncher Replaces RocketLauncher
 	Const Lay2 = PSP_FLASH+1;//Gun flash
 	Const Lay3 = -2;//Gun flash (explosion, behind the barrel)
 	Const LightLay = PSP_FLASH+2;
-	Const LayHand = -3;
+	Const OverlayHand = -3;
+	Const LayRocket = -4;
+	Const LayHand = -5;
 	
 	MRIntWeaps_Fist Handler;
 	int BobState, IdleDelay, Muzzle, Explosions;
@@ -31,9 +33,16 @@ class MRIntWeaps_RocketLauncher : RocketLauncher Replaces RocketLauncher
 			Owner.A_SetPitch(Owner.Pitch+Recover*Owner.GetCVar("MRIntW_RecoilAmount"));
 		}
 		
-		if(!Owner.Player.FindPSprite(PSP_WEAPON) || !InStateSequence(Owner.Player.FindPSprite(PSP_WEAPON).CurState, FindState("Ready")))Return;
+		if(!Owner.Player.FindPSprite(PSP_WEAPON))Return;
 		
-		if(Owner.Player.Cmd.Buttons&BT_RELOAD && !Owner.Player.FindPSprite(LayHand))Owner.Player.SetPsprite(Lay1, FindState("GunShowingHand"));
+		if(Owner.Player.Cmd.Buttons&BT_RELOAD && !(Owner.Player.OldButtons&BT_RELOAD)){
+			if(Owner.Player.Cmd.Buttons&BT_USE){
+				if(InStateSequence(Owner.Player.FindPSprite(PSP_WEAPON).CurState, FindState("Ready")))Owner.Player.SetPsprite(Lay1, FindState("GunShowingHand"));
+			}
+			else if(!Owner.Player.FindPSprite(LayHand))Owner.Player.SetPsprite(LayHand, FindState("ShowingRocket"));
+		}
+		
+		if(!InStateSequence(Owner.Player.FindPSprite(PSP_WEAPON).CurState, FindState("Ready")))Return;
 		
 		if(Owner.Player.Cmd.Buttons&BT_ALTATTACK){
 			Muzzle++;
@@ -66,6 +75,9 @@ class MRIntWeaps_RocketLauncher : RocketLauncher Replaces RocketLauncher
 	}
 	
 	int SwitchAnim, SwitchState;
+	
+	Vector2 MiscVec;
+	Double MiscFloat;
 	
 	States{
 		GunRaiseVanilla://Vanilla select animation
@@ -197,7 +209,7 @@ class MRIntWeaps_RocketLauncher : RocketLauncher Replaces RocketLauncher
 				A_OverlayFlags(Lay1, PSPF_ADDWEAPON, true);
 				Player.GetPSprite(Lay1).OldY -= 32;
 				Player.GetPSprite(Lay1).Y -= 32;
-				A_OverlayMoveTo(Lay1, 0, 0, .6);
+				A_OverlayMoveTo(Lay1, 0, 0, .1);
 				Player.GetPSprite(Lay1).Scale = (1,1)+(Player.GetPSprite(Lay1).Scale-(1,1))*.6;
 				invoker.SwitchAnim = 0;
 				invoker.SwitchState = 0;
@@ -251,7 +263,7 @@ class MRIntWeaps_RocketLauncher : RocketLauncher Replaces RocketLauncher
 			
 		GunFire:
 			MI1G # 0 {
-				A_OverlayPivot(Lay1, .5, .5);
+				A_OverlayPivot(Lay1, .5, 0);
 				if(!Player.GetPSprite(Lay1).bAddWeapon){
 					Player.GetPSprite(Lay1).bAddWeapon = true;
 					Player.GetPSprite(Lay1).Y -= 32;
@@ -260,12 +272,28 @@ class MRIntWeaps_RocketLauncher : RocketLauncher Replaces RocketLauncher
 			}
 			#### # 0 A_JumpIf(GetCVar("MRIntW_InstantFire"), 7);
 			MI1G ### 1 {
-				A_OverlayOffset(Lay1, 0, .5, WOF_ADD);
-				A_OverlayScale(Lay1, .01, .01, WOF_ADD);
+				if(Player.GetPSprite(Lay1).Scale.X>1.4){
+					Float Recover = CFRandom(.91, .93);
+					A_OverlayMoveTo(Lay1, invoker.RecOfst.X, invoker.RecOfst.Y, Recover);
+					Player.GetPSprite(Lay1).Scale = (invoker.RecScal,invoker.RecScal)+(Player.GetPSprite(Lay1).Scale-(invoker.RecScal,invoker.RecScal))*Recover;
+					Player.GetPSprite(Lay1).Rotation *= Recover;
+				}
+				else {
+					A_OverlayOffset(Lay1, 0, .5, WOF_ADD);
+					A_OverlayScale(Lay1, .01, .01, WOF_ADD);
+				}
 			}
 			MI1G #### 1 {
-				A_OverlayOffset(Lay1, 0, .5, WOF_ADD);
-				A_OverlayScale(Lay1, .01, .01, WOF_ADD);
+				if(Player.GetPSprite(Lay1).Scale.X>1.4){
+					Float Recover = CFRandom(.91, .93);
+					A_OverlayMoveTo(Lay1, invoker.RecOfst.X, invoker.RecOfst.Y, Recover);
+					Player.GetPSprite(Lay1).Scale = (invoker.RecScal,invoker.RecScal)+(Player.GetPSprite(Lay1).Scale-(invoker.RecScal,invoker.RecScal))*Recover;
+					Player.GetPSprite(Lay1).Rotation *= Recover;
+				}
+				else {
+					A_OverlayOffset(Lay1, 0, .5, WOF_ADD);
+					A_OverlayScale(Lay1, .01, .01, WOF_ADD);
+				}
 				
 				if(GetAge()%2==0)invoker.Muzzle++;
 				if(invoker.Muzzle>2)invoker.Muzzle = 2;
@@ -276,8 +304,9 @@ class MRIntWeaps_RocketLauncher : RocketLauncher Replaces RocketLauncher
 				invoker.Fire += 20;
 				A_OverlayPivot(Lay1, .5, 0);
 				A_OverlayPivot(Lay2, .5, 0);
-				Player.GetPSprite(Lay2).Scale = (1,1);
-				Player.GetPSprite(Lay2).Rotation = 0;
+				Player.GetPSprite(Lay2).Scale = Player.GetPSprite(Lay1).Scale;
+				Player.GetPSprite(Lay2).Rotation = Player.GetPSprite(Lay1).Rotation;
+				A_OverlayOffset(Lay2, Player.GetPSprite(Lay1).X, Player.GetPSprite(Lay1).Y);
 				invoker.RecoilDir = CFRandom(-2, 2);
 				invoker.Muzzle = 2;
 			}
@@ -288,9 +317,15 @@ class MRIntWeaps_RocketLauncher : RocketLauncher Replaces RocketLauncher
 				A_OverlayRotate(Lay1, -invoker.RecoilDir, WOF_ADD);
 				
 				A_OverlayScale(Lay2, .4, .4, WOF_ADD);
-				A_OverlayOffset(Lay2, invoker.RecoilDir, 2, WOF_ADD);
+				Player.GetPSprite(Lay2).OldX = Player.GetPSprite(Lay1).OldX;
+				Player.GetPSprite(Lay2).OldY = Player.GetPSprite(Lay1).OldY;
+				Player.GetPSprite(Lay2).X = Player.GetPSprite(Lay1).X;
+				Player.GetPSprite(Lay2).Y = Player.GetPSprite(Lay1).Y;
 				A_OverlayRotate(Lay2, -invoker.RecoilDir, WOF_ADD);
 				A_OverlayFlags(Lay2, PSPF_INTERPOLATE, false);
+				
+				Player.GetPSprite(Lay1).Scale.Y = Player.GetPSprite(Lay2).Scale.X = Player.GetPSprite(Lay2).Scale.Y = Player.GetPSprite(Lay1).Scale.X = Min(2, Player.GetPSprite(Lay1).Scale.X);
+				Player.GetPSprite(Lay2).X = Player.GetPSprite(Lay1).X = Clamp(Player.GetPSprite(Lay1).X, -5, 5);
 				
 				A_FireSmoke();
 			}
@@ -306,40 +341,49 @@ class MRIntWeaps_RocketLauncher : RocketLauncher Replaces RocketLauncher
 				A_OverlayScale(Lay1, .15, .15, WOF_ADD);
 				A_OverlayOffset(Lay1, invoker.RecoilDir*.5, 7, WOF_ADD);
 				
+				
+				Player.GetPSprite(Lay1).Scale.Y = Player.GetPSprite(Lay2).Scale.X = Player.GetPSprite(Lay2).Scale.Y = Player.GetPSprite(Lay1).Scale.X = Min(2.25, Player.GetPSprite(Lay1).Scale.X);
+				Player.GetPSprite(Lay2).X = Player.GetPSprite(Lay1).X = Clamp(Player.GetPSprite(Lay1).X, -8, 8);
+				
 				A_FireSmoke();
 			}
 			MI1G C 1{
 				invoker.Fire += 20;
-				invoker.RecOfst = (CFRandom(-4, 4), CFRandom(-2, 4));
-				invoker.RecScal = CFRandom(.95, .98);
+				A_OverlayScale(Lay1, .05, .05, WOF_ADD);
+				A_OverlayOffset(Lay1, invoker.RecoilDir*.25, 3, WOF_ADD);
 				
 				A_FireSmoke();
 			}
-			MI1G CCCC 1{
+			MI1G C 1{
 				invoker.Fire++;
-				Float Recover = CFRandom(.6, .7);
+				invoker.RecOfst = (CFRandom(-4, 4), CFRandom(-2, 4));
+				invoker.RecScal = CFRandom(.95, .98);
+			}
+			MI1G CC 1{
+				invoker.Fire++;
+				Float Recover = CFRandom(.97, .99);
 				A_OverlayMoveTo(Lay1, invoker.RecOfst.X, invoker.RecOfst.Y, Recover);
 				Player.GetPSprite(Lay1).Scale = (invoker.RecScal,invoker.RecScal)+(Player.GetPSprite(Lay1).Scale-(invoker.RecScal,invoker.RecScal))*Recover;
 				Player.GetPSprite(Lay1).Rotation *= Recover;
 			}
-			MI1G # 1{
-				invoker.DontClose = (CRandom(0,100) == 100);
-				
+			MI1G ### 1{
 				invoker.Fire++;
-				Float Recover = CFRandom(.6, .7);
+				Float Recover = CFRandom(.84, .89);
 				A_OverlayMoveTo(Lay1, invoker.RecOfst.X, invoker.RecOfst.Y, Recover);
 				Player.GetPSprite(Lay1).Scale = (invoker.RecScal,invoker.RecScal)+(Player.GetPSprite(Lay1).Scale-(invoker.RecScal,invoker.RecScal))*Recover;
 				Player.GetPSprite(Lay1).Rotation *= Recover;
-				
-				if(invoker.DontClose)Return;
-				
-				invoker.Muzzle--;
-				Player.GetPSprite(Lay1).Frame = invoker.Muzzle;
 			}
+			#### # 0 {invoker.DontClose = (CRandom(0,100) == 100);}
 			MI1G #### 1{
-				Float Recover = CFRandom(.6, .7);
-				A_OverlayMoveTo(Lay1, 0, 0, Recover);
-				Player.GetPSprite(Lay1).Scale = (1,1)+(Player.GetPSprite(Lay1).Scale-(1,1))*Recover;
+				Float Recover = CFRandom(.84, .89);
+				A_OverlayMoveTo(Lay1, invoker.RecOfst.X, invoker.RecOfst.Y, Recover);
+				Player.GetPSprite(Lay1).Scale = (invoker.RecScal,invoker.RecScal)+(Player.GetPSprite(Lay1).Scale-(invoker.RecScal,invoker.RecScal))*Recover;
+				Player.GetPSprite(Lay1).Rotation *= Recover;
+			}
+			MI1G ######### 1{
+				Float Recover = CFRandom(.84, .89);
+				A_OverlayMoveTo(Lay1, invoker.RecOfst.X, invoker.RecOfst.Y, Recover);
+				Player.GetPSprite(Lay1).Scale = (invoker.RecScal,invoker.RecScal)+(Player.GetPSprite(Lay1).Scale-(invoker.RecScal,invoker.RecScal))*Recover;
 				Player.GetPSprite(Lay1).Rotation *= Recover;
 				
 				if(invoker.DontClose)Return;
@@ -347,6 +391,18 @@ class MRIntWeaps_RocketLauncher : RocketLauncher Replaces RocketLauncher
 				invoker.Muzzle--;
 				invoker.Muzzle = Max(0, invoker.Muzzle);
 				Player.GetPSprite(Lay1).Frame = invoker.Muzzle;
+			}
+			MI1G ## 1{
+				Float Recover = CFRandom(.89, .92);
+				A_OverlayMoveTo(Lay1, 0, 0, Recover);
+				Player.GetPSprite(Lay1).Scale = (1,1)+(Player.GetPSprite(Lay1).Scale-(1,1))*Recover;
+				Player.GetPSprite(Lay1).Rotation *= Recover;
+			}
+			MI1G ############ 1{
+				Float Recover = CFRandom(.83, .85);
+				A_OverlayMoveTo(Lay1, 0, 0, Recover);
+				Player.GetPSprite(Lay1).Scale = (1,1)+(Player.GetPSprite(Lay1).Scale-(1,1))*Recover;
+				Player.GetPSprite(Lay1).Rotation *= Recover;
 			}
 			#### # 1{
 				A_OverlayOffset(Lay1, 0, 0, WOF_INTERPOLATE);
@@ -389,10 +445,337 @@ class MRIntWeaps_RocketLauncher : RocketLauncher Replaces RocketLauncher
 			}
 			#### # 0 {invoker.Explosions--;}
 			Stop;
+			
 		
+		ShowingRocket:
+			#### # 0 A_JumpIf(CountInv(invoker.AmmoType1)<2, "NotShowingRocket");
+			MRD1 L 1 {
+				A_GlovesColor();
+				A_Overlay(LayRocket, "Rocket");
+				A_Overlay(OverlayHand, "ShowRocketOver");
+				A_OverlayPivot(LayHand, .5, .13);
+				A_OverlayPivot(LayRocket, .5, .5);
+				
+				A_OverlayScale(LayHand, .8, .8);
+				A_OverlayScale(LayRocket, 2, 2);
+				
+				A_OverlayOffset(LayHand, 40, 90);
+				A_OverlayRotate(LayHand, -50);
+				A_OverlayOffset(LayRocket, Player.GetPSprite(LayHand).X + 73, Player.GetPSprite(LayHand).Y + 140);
+				A_OverlayRotate(LayRocket, Player.GetPSprite(LayHand).Rotation +48);
+			}
+			#### ########### 1{
+				A_OverlayFlags(LayHand, PSPF_INTERPOLATE, !Player.GetPSprite(LayHand).FirstTic);
+				A_OverlayFlags(LayRocket, PSPF_INTERPOLATE, !Player.GetPSprite(LayRocket).FirstTic);
+				
+				A_OverlayMoveTo(LayHand, -17, -14, .8);
+				Player.GetPSprite(LayHand).Rotation = -18+(Player.GetPSprite(LayHand).RotatioN+18)*.8;
+				A_OverlayOffset(LayRocket, Player.GetPSprite(LayHand).X + 73, Player.GetPSprite(LayHand).Y + 140, WOF_INTERPOLATE);
+				A_OverlayRotate(LayRocket, Player.GetPSprite(LayHand).Rotation +48, WOF_INTERPOLATE);
+			}
+			#### ################ 1{
+				A_OverlayMoveTo(LayHand, -10, 0, .6);
+				Player.GetPSprite(LayHand).Rotation = -20+(Player.GetPSprite(LayHand).RotatioN+20)*.6;
+				
+				A_OverlayOffset(LayRocket, Player.GetPSprite(LayHand).X + 73, Player.GetPSprite(LayHand).Y + 140, WOF_INTERPOLATE);
+				A_OverlayRotate(LayRocket, Player.GetPSprite(LayHand).Rotation +48, WOF_INTERPOLATE);
+			}
+		FlexRocket:
+			#### ##### 1 {
+				A_OverlayMoveTo(LayHand, -17, 20, .7);
+				Player.GetPSprite(LayHand).Rotation = -14+(Player.GetPSprite(LayHand).RotatioN+14)*.7;
+				
+				A_OverlayOffset(LayRocket, Player.GetPSprite(LayHand).X + 73, Player.GetPSprite(LayHand).Y + 140, WOF_INTERPOLATE);
+				A_OverlayRotate(LayRocket, Player.GetPSprite(LayHand).Rotation +48, WOF_INTERPOLATE);
+			}
+			#### # 1 {
+				A_OverlayOffset(LayHand, 2, -10, WOF_ADD);
+				
+				A_OverlayOffset(LayRocket, Player.GetPSprite(LayHand).X + 73, Player.GetPSprite(LayHand).Y + 140, WOF_INTERPOLATE);
+			}
+			#### H 0 {
+				A_Overlay(OverlayId()-1, "RocketJump");
+				A_OverlayFlags(OverlayHand, PSPF_ALPHA|PSPF_RENDERSTYLE, true);
+				A_OverlayRenderStyle(OverlayHand, STYLE_Translucent);
+				A_OverlayAlpha(OverlayHand, .01);
+			}
+			#### #### 1 {
+				A_OverlayMoveTo(LayHand, -8, -15, .5);
+			}
+			#### # 1 {
+				A_OverlayMoveTo(LayHand, -10, -7, .9);
+			}
+			Wait;
+			#### # 1 {
+				invoker.MiscVec = (CRandom(-7, -2), CRandom(8, 17));
+				invoker.MiscFloat = -2-(invoker.MiscVec.Y-8)*.5;
+				invoker.MiscFloat = -20 + invoker.MiscFloat*CRandomPick(-1, 1);
+				
+				A_OverlayMoveTo(LayHand, invoker.MiscVec.X, invoker.MiscVec.Y, .5);
+				Player.GetPSprite(LayHand).Rotation = invoker.MiscFloat+(Player.GetPSprite(LayHand).Rotation-invoker.MiscFloat)*.5;
+				
+				A_OverlayOffset(LayRocket, Player.GetPSprite(LayHand).X + 73, Player.GetPSprite(LayHand).Y + 140, WOF_INTERPOLATE);
+				A_OverlayRotate(LayRocket, Player.GetPSprite(LayHand).Rotation +48, WOF_INTERPOLATE);
+				
+				if(CRandom(0, 1)){
+					Player.GetPSprite(LayHand).Frame = 11;
+					A_OverlayAlpha(OverlayHand, 1);
+				}
+			}
+			#### LLL 1 {
+				A_OverlayAlpha(OverlayHand, 1);
+				A_OverlayMoveTo(LayHand, invoker.MiscVec.X, invoker.MiscVec.Y, .5);
+				Player.GetPSprite(LayHand).Rotation = invoker.MiscFloat+(Player.GetPSprite(LayHand).Rotation-invoker.MiscFloat)*.5;
+				
+				A_OverlayOffset(LayRocket, Player.GetPSprite(LayHand).X + 73, Player.GetPSprite(LayHand).Y + 140, WOF_INTERPOLATE);
+				A_OverlayRotate(LayRocket, Player.GetPSprite(LayHand).Rotation +48, WOF_INTERPOLATE);
+			}
+			#### # 0 A_JumpIf(CountInv(invoker.AmmoType1)<2 || (Player.Cmd.Buttons&BT_RELOAD && !(Player.Cmd.Buttons&BT_USE)), "LowerRocket");
+			#### ###### 1{
+				A_OverlayMoveTo(LayHand, -10, 0, .9);
+				
+				A_OverlayOffset(LayRocket, Player.GetPSprite(LayHand).X + 73, Player.GetPSprite(LayHand).Y + 140, WOF_INTERPOLATE);
+				
+				if(CountInv(invoker.AmmoType1)<2 || (Player.Cmd.Buttons&BT_RELOAD && !(Player.Cmd.Buttons&BT_USE)))Player.SetPsprite(LayHand, invoker.FindState("LowerRocket"));
+			}
+			#### # 1 {
+				A_OverlayMoveTo(LayHand, -10, 0, .9);
+				Player.GetPSprite(LayHand).Rotation = -20+(Player.GetPSprite(LayHand).RotatioN+20)*.9;
+				
+				A_OverlayOffset(LayRocket, Player.GetPSprite(LayHand).X + 73, Player.GetPSprite(LayHand).Y + 140, WOF_INTERPOLATE);
+				A_OverlayRotate(LayRocket, Player.GetPSprite(LayHand).Rotation +48, WOF_INTERPOLATE);
+				
+				if(CRandom(0, 50)==0)Player.SetPsprite(LayHand, invoker.FindState("FlexRocket"));
+				else if(CountInv(invoker.AmmoType1)<2 || (Player.Cmd.Buttons&BT_RELOAD && !(Player.Cmd.Buttons&BT_USE)))Player.SetPsprite(LayHand, invoker.FindState("LowerRocket"));
+			}
+			Wait;
+		LowerRocket:
+			#### # 1 {
+				A_OverlayOffset(LayHand, 3, 5, WOF_ADD);
+				A_OverlayRotate(LayHand, -3, WOF_ADD);
+				
+				A_OverlayOffset(LayRocket, Player.GetPSprite(LayHand).X + 73, Player.GetPSprite(LayHand).Y + 140, WOF_INTERPOLATE);
+				A_OverlayRotate(LayRocket, Player.GetPSprite(LayHand).Rotation +48, WOF_INTERPOLATE);
+			}
+			#### # 1 {
+				A_OverlayOffset(LayHand, 1, 7, WOF_ADD);
+				A_OverlayRotate(LayHand, -4, WOF_ADD);
+				
+				A_OverlayOffset(LayRocket, Player.GetPSprite(LayHand).X + 73, Player.GetPSprite(LayHand).Y + 140, WOF_INTERPOLATE);
+				A_OverlayRotate(LayRocket, Player.GetPSprite(LayHand).Rotation +48, WOF_INTERPOLATE);
+			}
+			#### # 1 {
+				A_OverlayOffset(LayHand, -1, 9, WOF_ADD);
+				A_OverlayRotate(LayHand, -3, WOF_ADD);
+				
+				A_OverlayOffset(LayRocket, Player.GetPSprite(LayHand).X + 73, Player.GetPSprite(LayHand).Y + 140, WOF_INTERPOLATE);
+				A_OverlayRotate(LayRocket, Player.GetPSprite(LayHand).Rotation +48, WOF_INTERPOLATE);
+			}
+			#### ####### 1 {
+				A_OverlayOffset(LayHand, -3, 12, WOF_ADD);
+				A_OverlayRotate(LayHand, -3, WOF_ADD);
+				
+				A_OverlayOffset(LayRocket, Player.GetPSprite(LayHand).X + 73, Player.GetPSprite(LayHand).Y + 140, WOF_INTERPOLATE);
+				A_OverlayRotate(LayRocket, Player.GetPSprite(LayHand).Rotation +48, WOF_INTERPOLATE);
+			}
+			#### # 0 A_ClearOverlays(LayHand, OverlayHand);
+			Stop;
+		DroppedRocket:
+			#### ## 1 A_OverlayMoveTo(LayHand, -12, -20, .6);
+			#### ## 1 {
+				A_OverlayOffset(LayHand, 3, 9, WOF_ADD);
+				A_OverlayRotate(LayHand, -4, WOF_ADD);
+			}
+			#### ####### 1 {
+				A_OverlayOffset(LayHand, 3, 20, WOF_ADD);
+				A_OverlayRotate(LayHand, -6, WOF_ADD);
+			}
+			Stop;
+		Rocket:
+			ROCK A 1;
+			Wait;
+		ShowRocketOver:
+			MRD1 M 1 {
+				A_OverlayOffset(OverlayHand, 40, 90);
+				A_GlovesColor();
+			}
+			MRD1 M 1 {
+				Player.GetPSprite(OverlayHand).Pivot = Player.GetPSprite(LayHand).Pivot;
+				A_OverlayOffset(OverlayHand, Player.GetPSprite(LayHand).X, Player.GetPSprite(LayHand).Y, WOF_INTERPOLATE);
+				Player.GetPSprite(OverlayHand).Scale = Player.GetPSprite(LayHand).Scale;
+				A_OverlayRotate(OverlayHand, Player.GetPSprite(LayHand).Rotation, WOF_INTERPOLATE);
+				Player.GetPSprite(OverlayHand).bInterpolate = !Player.GetPSprite(OverlayHand).FirstTic && Player.GetPSprite(LayHand).bInterpolate;
+			}
+			Wait;
+		RocketJump:
+			TNT1 A 1 {
+				A_StartSound(invoker.SndThrow, CHAN_AUTO, Volume:CFRandom(.6, 1), pitch:CFRandom(.9, 1.1));
+				invoker.MiscFloat = CFRandom(-1, 1);
+				A_OverlayOffset(LayRocket, -1, -10, WOF_ADD);
+				A_OverlayRotate(LayRocket, 8*invoker.MiscFloat, WOF_ADD);
+				
+				if(MRIntW_ScreenShake>1){
+					Double Amnt = MRIntW_ScreenShakeAmount;
+					A_QuakeEx(.08*Amnt,0,.1*Amnt, 17, 0, .5, "", QF_RELATIVE|QF_SCALEUP|QF_SCALEDOWN|QF_WAVE, 2,0,2, rollIntensity: .025*Amnt, rollwave: 1);
+				}
+			}
+			#### ## 1 {
+				A_OverlayOffset(LayRocket, -.5, -20, WOF_ADD);
+				A_OverlayRotate(LayRocket, 6*invoker.MiscFloat, WOF_ADD);
+			}
+			#### # 1 {
+				A_OverlayOffset(LayRocket, 0, -30, WOF_ADD);
+				A_OverlayRotate(LayRocket, 2*invoker.MiscFloat, WOF_ADD);
+			}
+			#### # 1 {
+				A_OverlayOffset(LayRocket, 0, -15, WOF_ADD);
+				A_SetTics(CRandom(0, 1));
+			}
+			#### # 1 {
+				A_OverlayOffset(LayRocket, 0, -10, WOF_ADD);
+				A_OverlayRotate(LayRocket, -1*invoker.MiscFloat, WOF_ADD);
+			}
+			#### # 1 A_OverlayOffset(LayRocket, 0, 1, WOF_ADD);
+			#### # 1 {
+				A_OverlayOffset(LayRocket, .5, 5, WOF_ADD);
+				A_OverlayRotate(LayRocket, -3*invoker.MiscFloat, WOF_ADD);
+			}
+			#### # 1 {
+				A_OverlayOffset(LayRocket, 1, 10, WOF_ADD);
+				A_OverlayRotate(LayRocket, -6*invoker.MiscFloat, WOF_ADD);
+			}
+			#### # 0 A_JumpIf(CRandom(0, 50)==0, 4);
+			#### # 1 {
+				A_OverlayOffset(LayRocket, 0, 20, WOF_ADD);
+				A_OverlayRotate(LayRocket, -3*invoker.MiscFloat, WOF_ADD);
+			}
+			#### # 1 {
+				A_StartSound(invoker.SndCatch, CHAN_AUTO, Volume:CFRandom(.2, .8), pitch:CFRandom(1, 1.2));
+				
+				A_OverlayOffset(LayRocket, 0, 30, WOF_ADD);
+				A_OverlayRotate(LayRocket, -3*invoker.MiscFloat, WOF_ADD);
+				
+				if(MRIntW_ScreenShake>1){
+					Double Amnt = MRIntW_ScreenShakeAmount;
+					A_QuakeEx(.08*Amnt,0,.1*Amnt, 14, 0, .5, "", QF_RELATIVE|QF_SCALEDOWN|QF_WAVE, 5,0,2, rollIntensity: .025*Amnt, rollwave: 1);
+				}
+			}
+			#### # 0 {Player.SetPsprite(LayHand, Player.GetPSprite(LayHand).CurState+1);}
+			Stop;
+			#### # 1 {
+				A_StartSound(invoker.SndCatchFail, CHAN_AUTO, Volume:CFRandom(.6, 1), pitch:CFRandom(1.2, 1.3));
+				Player.SetPsprite(LayHand, invoker.FindState("DroppedRocket"));
+				A_ClearOverlays(OverlayHand, OverlayHand);
+				A_OverlayOffset(LayRocket, 0, 20, WOF_ADD);
+				A_OverlayRotate(LayRocket, -3*invoker.MiscFloat, WOF_ADD);
+				
+				if(MRIntW_ScreenShake>1){
+					Double Amnt = MRIntW_ScreenShakeAmount;
+					A_QuakeEx(.08*Amnt,0,.1*Amnt, 14, 0, .5, "", QF_RELATIVE|QF_SCALEDOWN|QF_WAVE, 5,0,2, rollIntensity: .025*Amnt, rollwave: 1);
+				}
+			}
+			#### # 1 {
+				A_OverlayOffset(LayRocket, 0, 30, WOF_ADD);
+				A_OverlayRotate(LayRocket, -3*invoker.MiscFloat, WOF_ADD);
+			}
+			#### # 1 {
+				A_OverlayOffset(LayRocket, Player.GetPSprite(LayHand).X + 80, Player.GetPSprite(LayHand).Y + 145, WOF_INTERPOLATE);
+				
+				if(MRIntW_ScreenShake>1){
+					Double Amnt = MRIntW_ScreenShakeAmount;
+					A_QuakeEx(.02*Amnt,0,.1*Amnt, 20, 0, .5, "", QF_RELATIVE|QF_SCALEDOWN|QF_WAVE, 15,0,15, rollIntensity: .1*Amnt, rollwave: 20);
+				}
+			}
+			#### # 1 {
+				A_OverlayOffset(LayRocket, 20, 5, WOF_ADD);
+				A_OverlayRotate(LayRocket, -20, WOF_ADD);
+			}
+			#### # 1 {
+				A_OverlayOffset(LayRocket, 10, 20, WOF_ADD);
+				A_OverlayRotate(LayRocket, -40, WOF_ADD);
+			}
+			#### ###### 1 {
+				A_OverlayOffset(LayRocket, 10, 40, WOF_ADD);
+				A_OverlayRotate(LayRocket, -70, WOF_ADD);
+			}
+			#### # 0 A_ClearOverlays(LayRocket, LayRocket);
+			Stop;
+		
+		NotShowingRocket:
+			MRD1 H 1 {
+				A_GlovesColor();
+				A_OverlayPivot(LayHand, .5, 1);
+				A_OverlayOffset(LayHand, -10, 40);
+				A_OverlayRotate(LayHand, -30);
+				A_OverlayScale(LayHand, .85, .85);
+			}
+			#### ########### 1 {
+				A_OverlayFlags(LayHand, PSPF_INTERPOLATE, !Player.GetPSprite(LayHand).FirstTic);
+				A_OverlayMoveTo(LayHand, -20, -24, .8);
+				Player.GetPSprite(LayHand).Rotation = 3+(Player.GetPSprite(LayHand).Rotation-3)*.8;
+			}
+			#### # 1 {
+				A_OverlayOffset(LayHand, 1, 1, WOF_ADD);
+				A_OverlayRotate(LayHand, -.5, WOF_ADD);
+			}
+			#### #### 1 {
+				A_OverlayMoveTo(LayHand, -16, -21, .8);
+				Player.GetPSprite(LayHand).Rotation = -2+(Player.GetPSprite(LayHand).Rotation+2)*.8;
+			}
+			#### L 1 {
+				A_OverlayFlags(LayHand, PSPF_INTERPOLATE, false);
+				A_OverlayMoveTo(LayHand, -19, -13, .8);
+				Player.GetPSprite(LayHand).Rotation = -5+(Player.GetPSprite(LayHand).Rotation+5)*.9;
+			}
+			#### ### 1 {
+				A_OverlayFlags(LayHand, PSPF_INTERPOLATE, !Player.GetPSprite(LayHand).FirstTic);
+				A_OverlayMoveTo(LayHand, -19, -13, .7);
+				Player.GetPSprite(LayHand).Rotation = -5+(Player.GetPSprite(LayHand).Rotation+5)*.9;
+			}
+			#### H 1 {
+				A_OverlayFlags(LayHand, PSPF_INTERPOLATE, false);
+				A_OverlayMoveTo(LayHand, -17, -16, .8);
+				Player.GetPSprite(LayHand).Rotation = -5+(Player.GetPSprite(LayHand).Rotation+5)*.9;
+			}
+			#### ## 1 {
+				A_OverlayFlags(LayHand, PSPF_INTERPOLATE, !Player.GetPSprite(LayHand).FirstTic);
+				A_OverlayMoveTo(LayHand, -17, -16, .8);
+				Player.GetPSprite(LayHand).Rotation = -5+(Player.GetPSprite(LayHand).Rotation+5)*.9;
+			}
+			#### L 1 {
+				A_OverlayFlags(LayHand, PSPF_INTERPOLATE, false);
+				A_OverlayMoveTo(LayHand, -19, -13, .8);
+				Player.GetPSprite(LayHand).Rotation = -5+(Player.GetPSprite(LayHand).Rotation+5)*.9;
+			}
+			#### ###### 1 {
+				A_OverlayFlags(LayHand, PSPF_INTERPOLATE, !Player.GetPSprite(LayHand).FirstTic);
+				A_OverlayMoveTo(LayHand, -19, -13, .7);
+				Player.GetPSprite(LayHand).Rotation = -5+(Player.GetPSprite(LayHand).Rotation+5)*.9;
+			}
+			#### H 1 {
+				A_OverlayFlags(LayHand, PSPF_INTERPOLATE, false);
+				A_OverlayMoveTo(LayHand, -17, -16, .8);
+				Player.GetPSprite(LayHand).Rotation = -5+(Player.GetPSprite(LayHand).Rotation+5)*.9;
+			}
+			#### ### 1 {
+				A_OverlayFlags(LayHand, PSPF_INTERPOLATE, !Player.GetPSprite(LayHand).FirstTic);
+				A_OverlayMoveTo(LayHand, -17, -16, .8);
+				Player.GetPSprite(LayHand).Rotation = -5+(Player.GetPSprite(LayHand).Rotation+5)*.9;
+			}
+			#### ## 1 {
+				A_OverlayOffset(LayHand, 2, 6, WOF_ADD);
+				A_OverlayRotate(LayHand, -1, WOF_ADD);
+			}
+			#### ######## 1 {
+				A_OverlayOffset(LayHand, 2, 12, WOF_ADD);
+				A_OverlayRotate(LayHand, -3, WOF_ADD);
+			}
+			Stop;
 		
 		GunShowingHand:
-			MI1G A 0 A_Overlay(LayHand, "HandShowing");
+			MI1G A 0 {
+				if(!Player.FindPSprite(LayHand))A_Overlay(LayHand, "HandShowing");
+			}
 			MI1G # 1 {
 				A_OverlayMoveTo(Lay1, 50, 20, .9);
 				Player.GetPSprite(Lay1).Rotation = 10 + (Player.GetPSprite(Lay1).Rotation-10)*.9;
@@ -483,7 +866,7 @@ class MRIntWeaps_RocketLauncher : RocketLauncher Replaces RocketLauncher
 				if(MRIntW_DisplayVanilla)Player.GetPSprite(PSP_WEAPON).Sprite = GetSpriteIndex("MISGA0");
 			}
 			#### A 1 {
-				if(invoker.Handler && invoker.Handler.Interpolate){
+				if(invoker.Handler && invoker.Handler.Interpolate && !InStateSequence(Player.GetPSprite(Lay1).CurState, invoker.FindState("GunFire"))){
 					Double BobZ = MRIntWeaps_Fist.GetBobZ(invoker, .5);
 					A_OverlayScale(Lay1, 1+BobZ, 1+BobZ, WOF_INTERPOLATE);
 					A_OverlayFlags(Lay1, PSPF_INTERPOLATE, !Player.GetPSprite(Lay1).FirstTic);
@@ -495,7 +878,9 @@ class MRIntWeaps_RocketLauncher : RocketLauncher Replaces RocketLauncher
 			TNT1 B 8 {
 				if(!MRIntW_Lighting)A_GunFlash("Flash");
 				Player.SetPsprite(Lay1, invoker.FindState("GunFire"));
-				if(Player.FindPSprite(LayHand))Player.SetPsprite(LayHand, invoker.FindState("HandBackoff"));
+				if(Player.FindPSprite(LayHand) && 
+					InStateSequence(Player.FindPSprite(LayHand).CurState, invoker.FindState("HandShowing")) &&
+					!InStateSequence(Player.FindPSprite(LayHand).CurState, invoker.FindState("HandBackoff")))Player.SetPsprite(LayHand, invoker.FindState("HandBackoff"));
 				if(GetCVar("MRIntW_InstantFire"))A_SetTics(2);
 				
 				if(MRIntW_DisplayVanilla)Player.GetPSprite(PSP_WEAPON).Sprite = GetSpriteIndex("MISGA0");
@@ -511,7 +896,11 @@ class MRIntWeaps_RocketLauncher : RocketLauncher Replaces RocketLauncher
 				}
 				A_StartSound(invoker.SndFire, CHAN_AUTO, pitch:i_timescale);
 				
-				if(GetCVar("MRIntW_Recoil")){invoker.Recoil=2.5;A_SetPitch(Pitch-2.5*GetCVar("MRIntW_RecoilAmount"), GetCVar("MRIntW_RecoilRecover")?0:SPF_INTERPOLATE);}//Recoil
+				//Recoil
+				if(GetCVar("MRIntW_Recoil")){
+					invoker.Recoil=2.5;
+					A_SetPitch(Pitch-2.5*GetCVar("MRIntW_RecoilAmount"), GetCVar("MRIntW_RecoilRecover")?0:SPF_INTERPOLATE);
+				}
 				
 				if(CountInv(invoker.AmmoType1)<1 && MRIntW_ReloadAnims%2==1)invoker.Reload = true;
 			}
