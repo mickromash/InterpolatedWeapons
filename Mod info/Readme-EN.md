@@ -255,6 +255,7 @@ faster pistol firing, quick switching and berserk fists kickback.
 | Setting name | [CVar type] CVar | Default | Description |
 | --- | --- | --- | --- |
 | Casings bounce sound voulme | [nosave] MRIntW_CasingsVolume | 1 | The same setting as in particles menu |
+| Chainsaw turns off | [nosave] MRIntW_ChainsawAutoOff | No | Chainsaw stays off when idle |
 | Chainsaw idle volume | [nosave] MRIntW_ChainsawVolume | 1 | Some people might think the sound is annoying |
 | Chainsaw idle pitch randomness | [nosave] MRIntW_ChainsawRandomPitch | 0 | Makes the chainsaw noise more variable |
 | BFG alt fire volume | [nosave] MRIntW_BFGAltVolume | .6 | Volume of the BFG working sound during altfire animation |
