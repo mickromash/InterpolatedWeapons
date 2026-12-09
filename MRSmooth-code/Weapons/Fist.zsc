@@ -18,7 +18,7 @@ Class MRIntWeaps_Fist: Fist Replaces Fist
 		
 		DoMisc();
 		
-		if(Owner.Player.ReadyWeapon != Self || Owner.Health<1)Return;
+		if(!Owner.Player || Owner.Player.ReadyWeapon != Self || Owner.Health<1)Return;
 						
 		if(!Owner.Player.FindPSprite(SecndLay) || (
 			!InStateSequence(Owner.Player.FindPSprite(SecndLay).CurState, FindState("SecndHandWaitLoop")) &&
@@ -26,7 +26,14 @@ Class MRIntWeaps_Fist: Fist Replaces Fist
 			!InStateSequence(Owner.Player.FindPSprite(SecndLay).CurState, FindState("GunIdle2"))
 		))Return;
 		
-		if(Owner.Player.Cmd.Buttons&BT_ALTATTACK && !(Owner.Player.OldButtons&BT_ALTATTACK))Owner.Player.SetPsprite(SecndLay, FindState("SecndHandCoolIdle"));
+		if(Owner.Player.Cmd.Buttons&BT_ALTATTACK && !(Owner.Player.OldButtons&BT_ALTATTACK)){
+			if(
+				Owner.Player.Cmd.Buttons&BT_USE &&
+				(Owner.Health==67 || (Owner.FindInventory("BasicArmor") && Owner.FindInventory("BasicArmor").Amount==67))
+			)Owner.Player.SetPsprite(SecndLay, FindState("SecndHandCoolIdle666"));
+			
+			else Owner.Player.SetPsprite(SecndLay, FindState("SecndHandCoolIdle"));
+		}
 		if(Owner.Player.Cmd.Buttons&BT_RELOAD && !(Owner.Player.OldButtons&BT_RELOAD))CVar.GetCVar("MRIntW_SecondFist", Owner.Player).SetBool(!CVar.GetCVar("MRIntW_SecondFist", Owner.Player).GetBool());
 	}
 	
@@ -745,11 +752,11 @@ Class MRIntWeaps_Fist: Fist Replaces Fist
 				A_DoVanillaDisplay();
 				A_OverlayFlags(OverlayId(), PSPF_MIRROR|PSPF_FLIP, invoker.Mirrored);
 				A_SetHandsSprite();
-				A_OverlayOffset(MainLay, -70, 70);
+				A_OverlayOffset(MainLay, -50, 90);
 				A_OverlayPivot(MainLay, 1, 1);
 				A_OverlayScale(MainLay, 1.3, 1.3);
 				Player.GetPSprite(MainLay).Translation = invoker.GlovesTrans;
-				if(CRandom(0, 3)==1)Player.GetPSprite(MainLay).Frame = 2;
+				if(CRandom(0, 3)==1 || Pitch>40)Player.GetPSprite(MainLay).Frame = 2;
 			}
 			#### ####### 1 {
 				A_OverlayMoveTo(MainLay, 6, -15, .7, .8);
