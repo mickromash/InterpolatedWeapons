@@ -1117,7 +1117,7 @@ Extend Class MRIntWeaps_RocketLauncher
 Extend Class MRIntWeaps_PlasmaRifle
 {
 	MRIntWeaps_SmokeContainer Particles[30];
-	Const ParLay = -6;
+	Const ParLay = -7;
 	
 	Action Void A_FiringParticles()
 	{
@@ -1259,7 +1259,7 @@ Extend Class MRIntWeaps_PlasmaRifle
 Extend Class MRIntWeaps_BFG9000
 {
 	MRIntWeaps_SmokeContainer Particles[50];
-	Const ParLay = -4;
+	Const ParLay = -6;
 	
 	Action Void A_FiringParticles(Double Chance, Bool AltFire = false)
 	{

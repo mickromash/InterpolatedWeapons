@@ -32,6 +32,7 @@ MRIntW/ShotgunFire dsshotgn
 MRIntW/ShotgunPumpDown ""
 MRIntW/ShotgunPumpUp ""
 MRIntW/ShotgunPump dssgcock
+MRIntW/ShotgunLoad "Sounds/MRIntW/Casings/SBNCE2.ogg"
 
 MRIntW/SSGSelect ""
 MRIntW/SSGDeselect ""
@@ -56,6 +57,11 @@ MRIntW/PlasmaDeselect ""
 MRIntW/PlasmaReload "Sounds/MRIntW/dsrifclk.wav"
 MRIntW/PlasmaReload2 dspstart
 MRIntW/PlasmaFire dsplasma
+MRIntW/PlasmaRiflePushed dshoof
+MRIntW/PlasmaRifleThrew dsrlaunc
+MRIntW/PlasmaRifleHolding "Sounds/MRIntW/Casings/SBNCE2.ogg"
+MRIntW/PlasmaRifleInsert "Sounds/MRIntW/Fist/FISTNUK1.ogg"
+MRIntW/PlasmaRiflePushing dsstnmov
 
 MRIntW/BFGReload "Sounds/MRIntW/dsrifclk.wav"
 MRIntW/BFGReload2 dsitmbk
@@ -64,6 +70,7 @@ MRIntW/BFGFireStart dsbfg
 MRIntW/BFGSelect ""
 MRIntW/BFGDeselect ""
 MRIntW/BFGCharge "Sounds/MRIntW/MRIntFly.wav"
+MRIntW/BFGHit "Sounds/MRIntW/Fist/FISTNUK1.ogg"
 
 MRIntW/IncineratorStartFire DSINCBRN
 MRIntW/IncineratorFire1 DSINCFI1
@@ -75,6 +82,7 @@ MRIntW/IncineratorHit3 DSINCHT3
 MRIntW/CalamityCharge DSHETCHG
 MRIntW/CalamityFire DSHETSHT
 MRIntW/CalamityHit DSHETXPL
+MRIntW/CalamityPull "Sounds/MRIntW/Casings/SBNCE2.ogg"
 
 MRIntW/PistolCasing "Sounds/MRIntW/Casings/dsding.ogg"
 MRIntW/ShotgunCasingLand "Sounds/MRIntW/Casings/SDIE1.ogg"
