@@ -318,6 +318,7 @@ Class MRIntWeaps_SuperShotgun: SuperShotgun Replaces SuperShotgun
 					Player.GetPSprite(Lay1).OldY = invoker.SwitchState<1?Player.GetPSprite(PSP_WEAPON).Y:32;
 					Player.GetPSprite(Lay1).Y = Player.GetPSprite(Lay1).OldY;
 					Player.GetPSprite(Lay1).X = Player.GetPSprite(Lay1).OldX + 3;
+					A_OverlayScale(Lay1, 1, 1);
 					A_OverlayPivot(Lay1, .5, 1);
 					Player.GetPSprite(Lay1).Frame = 25;
 				}
@@ -718,6 +719,11 @@ Class MRIntWeaps_SuperShotgun: SuperShotgun Replaces SuperShotgun
 				Player.GetPSprite(Lay2).X = Player.GetPSprite(Lay1).X;
 				Player.GetPSprite(Lay2).Y = Player.GetPSprite(Lay1).Y;
 				Player.GetPSprite(Lay2).bInterpolate = !Player.GetPSprite(Lay2).FirstTic;
+				
+				
+				Double FlashMove = -(Pivot.X-.5)*Scal*80;
+				A_OverlayOffset(Lay5, FlashMove+Ofst.X, 0, WOF_ADD);
+				A_OverlayOffset(Lay4, FlashMove+Ofst.X, 0, WOF_ADD);
 				
 				A_FireSmoke();
 				
@@ -1223,8 +1229,6 @@ Class MRIntWeaps_SuperShotgun: SuperShotgun Replaces SuperShotgun
 				}
 				
 				if(invoker.Catch)A_StartSound(invoker.SndClose, CHAN_AUTO, CHANF_MAYBE_LOCAL, pitch:i_timescale);
-				invoker.Catch = false;
-				
 			}
 			#### Q 1 {
 				A_OverlayRotate(Lay1, 0);
@@ -1270,6 +1274,8 @@ Class MRIntWeaps_SuperShotgun: SuperShotgun Replaces SuperShotgun
 				Player.GetPSprite(Lay1).Rotation *= Mult;
 				Player.GetPSprite(Lay1).Scale = (1,1)+(Player.GetPSprite(Lay1).Scale-(1,1))*Mult*.75;
 				A_OverlayFlags(Lay1, PSPF_INTERPOLATE, !Player.GetPSprite(Lay1).FirstTic);
+				
+				if(abs(Player.GetPSprite(Lay1).X)<3)invoker.Catch = false;
 			}
 			#### # 1 {
 				A_OverlayRotate(Lay1, 0, WOF_INTERPOLATE);
@@ -1368,7 +1374,7 @@ Class MRIntWeaps_SuperShotgun: SuperShotgun Replaces SuperShotgun
 			SH2F A 1 BRIGHT {
 				A_OverlayOffset(Lay5, Player.GetPSprite(Lay1).X, Player.GetPSprite(Lay1).Y);
 				A_OverlayScale(Lay5, .7, .7);
-				A_OverlayFlags(Lay5, PSPF_RENDERSTYLE|PSPF_ALPHA, true);
+				A_OverlayFlags(Lay5, PSPF_FORCESTYLE|PSPF_FORCEALPHA|PSPF_RENDERSTYLE|PSPF_ALPHA, true);
 				A_OverlayRenderStyle(Lay5, STYLE_ColorAdd);
 				A_OverlayPivot(Lay5, .5, .5);
 				if(GetCVar("MRIntW_NoMuzzleFlash"))A_OverlayRenderStyle(OverlayId(), STYLE_None);
@@ -1377,24 +1383,24 @@ Class MRIntWeaps_SuperShotgun: SuperShotgun Replaces SuperShotgun
 				A_OverlayScale(Lay5, 1, 1, WOF_INTERPOLATE);
 				A_OverlayFlags(Lay5, PSPF_INTERPOLATE, !Player.GetPSprite(Lay5).FirstTic);
 			}
-			#### BAAA 1 BRIGHT{
+			#### BA 1 BRIGHT{
 				Player.GetPSprite(Lay5).Scale *= .6;
 				A_OverlayPivot(Lay5, .5, 1);
 			}
 			Stop;
 		GunMuzzleFlashFlare:
 			NSHS B 1 BRIGHT{
-				A_OverlayOffset(OverlayId(), 129, 85);
+				A_OverlayOffset(OverlayId(), 129+Player.GetPSprite(Lay5).X, 85+Player.GetPSprite(Lay5).Y);
 				
 				A_OverlayTranslation(OverlayId(), "MrIntWParFlash");
 				A_OverlayFlags(OverlayId(), PSPF_RENDERSTYLE|PSPF_FORCESTYLE|PSPF_FORCEALPHA, true);
 				
-				if(GetRenderStyle()!=STYLE_Normal && GetCVar("r_drawfuzz")!=0){//Not drawing overlays if got partial invisibility and fuzz mode is not set to tranlsucent
-					A_OverlayRenderStyle(OverlayId(), STYLE_None);
-				}
-				else {
+				//if(GetRenderStyle()!=STYLE_Normal && GetCVar("r_drawfuzz")!=0){//Not drawing overlays if got partial invisibility and fuzz mode is not set to tranlsucent
+				//	A_OverlayRenderStyle(OverlayId(), STYLE_None);
+				//}
+				//else {
 					A_OverlayRenderStyle(OverlayId(), STYLE_Add);
-				}
+				//}
 				
 				if(!MRIntW_FlashFlare)A_OverlayRenderStyle(OverlayId(), STYLE_NONE);
 				A_OverlayScale(OverlayId(), .8, .6);
@@ -1404,11 +1410,11 @@ Class MRIntWeaps_SuperShotgun: SuperShotgun Replaces SuperShotgun
 				A_OverlayAlpha(OverlayId(), CFRandom(.15, .4));
 				A_OverlayScale(OverlayId(), 1.4, 1.1, WOF_INTERPOLATE);
 				
-				A_OverlayOffset(OverlayId(), 129, 75, WOF_INTERPOLATE);
+				A_OverlayOffset(OverlayId(), 129+Player.GetPSprite(Lay5).X, 75+Player.GetPSprite(Lay5).Y, WOF_INTERPOLATE);
 				
 				A_OverlayFlags(OverlayId(), PSPF_INTERPOLATE, !Player.GetPSprite(OverlayId()).FirstTic);
 			}
-			#### #### 1 BRIGHT{
+			#### ## 1 BRIGHT{
 				A_OverlayAlpha(OverlayId(), CFRandom(.15, .4));
 				Player.GetPSprite(OverlayId()).Scale *= .6;
 				A_OverlayOffset(OverlayId(), 0, 8, WOF_ADD);
@@ -1738,7 +1744,11 @@ Class MRIntWeaps_SuperShotgun: SuperShotgun Replaces SuperShotgun
 				A_Overlay(Lay2, "GunLight");
 				A_Overlay(Lay5, "GunFlash");
 				A_Overlay(Lay4, "GunMuzzleFlashFlare");
-				if(GetCVar("MRIntW_Recoil")){invoker.Recoil=3;A_SetPitch(Pitch-3*GetCVar("MRIntW_RecoilAmount"), GetCVar("MRIntW_RecoilRecover")?0:SPF_INTERPOLATE);}//Recoil
+				//Recoil
+				if(GetCVar("MRIntW_Recoil")){
+					invoker.Recoil=3;
+					A_SetPitch(Pitch-3*GetCVar("MRIntW_RecoilAmount"), GetCVar("MRIntW_RecoilRecover")?0:SPF_INTERPOLATE);
+				}
 			}
 			#### A 3 {
 				if(!GetCVar("MRIntW_InstantFire"))A_SetTics(0);

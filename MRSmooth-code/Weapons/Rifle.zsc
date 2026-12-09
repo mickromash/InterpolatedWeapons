@@ -271,7 +271,7 @@ Extend Class MRIntWeaps_Pistol
 			RIFF A 1 BRIGHT {
 				A_OverlayOffset(Lay4, Player.GetPSprite(Lay1).X, Player.GetPSprite(Lay1).Y);
 				A_OverlayScale(Lay4, .7, .7);
-				A_OverlayFlags(Lay4, PSPF_RENDERSTYLE|PSPF_ALPHA, true);
+				A_OverlayFlags(Lay4, PSPF_FORCESTYLE|PSPF_FORCEALPHA|PSPF_RENDERSTYLE|PSPF_ALPHA, true);
 				A_OverlayRenderStyle(Lay4, STYLE_ColorAdd);
 				A_OverlayPivot(Lay4, .5, .5);
 				if(GetCVar("MRIntW_NoMuzzleFlash"))A_OverlayRenderStyle(OverlayId(), STYLE_None);
@@ -280,20 +280,20 @@ Extend Class MRIntWeaps_Pistol
 				A_OverlayScale(Lay4, 1, 1, WOF_INTERPOLATE);
 				A_OverlayFlags(Lay4, PSPF_INTERPOLATE, !Player.GetPSprite(Lay4).FirstTic);
 			}
-			#### DDD 1 BRIGHT {
+			#### DD 1 BRIGHT {
 				A_OverlayPivot(Lay4, .5, 1);
 				Player.GetPSprite(Lay4).Scale *= .6;
 			}
 			Stop;
 		RifleMuzzleFlashFlare:
 			NSHS B 1 BRIGHT{
-				if(GetRenderStyle()!=STYLE_Normal && Alpha<1 && GetCVar("r_drawfuzz")!=0){//Not drawing overlays if got partial invisibility and fuzz mode is not set to tranlsucent
-					A_OverlayRenderStyle(OverlayID(), STYLE_None);
-				}
-				else {
+				//if(GetRenderStyle()!=STYLE_Normal && Alpha<1 && GetCVar("r_drawfuzz")!=0){//Not drawing overlays if got partial invisibility and fuzz mode is not set to tranlsucent
+				//	A_OverlayRenderStyle(OverlayID(), STYLE_None);
+				//}
+				//else {
 					A_OverlayRenderStyle(OverlayId(), STYLE_ADD);
 					A_OverlayAlpha(OverlayId(), CFRandom(.15, .4));
-				}
+				//}
 				if(!MRIntW_FlashFlare)A_OverlayRenderStyle(OverlayId(), STYLE_NONE);
 				
 				A_OverlayTranslation(OverlayId(), "MrIntWParFlash");
@@ -313,9 +313,9 @@ Extend Class MRIntWeaps_Pistol
 				A_OverlayOffset(OverlayId(), 130+Player.GetPSprite(Lay4).X, 76+Player.GetPSprite(Lay4).Y, WOF_INTERPOLATE);
 				A_OverlayFlags(OverlayId(), PSPF_INTERPOLATE, !Player.GetPSprite(OverlayId()).FirstTic);
 			}
-			#### ### 1 BRIGHT{
-				A_OverlayOffset(OverlayId(), 0, 8, WOF_ADD);
-				Player.GetPSprite(OverlayId()).Scale *= .4;
+			#### ## 1 BRIGHT{
+				A_OverlayOffset(OverlayId(), 0, 3, WOF_ADD);
+				Player.GetPSprite(OverlayId()).Scale *= .5;
 			}
 			Stop;
 		
