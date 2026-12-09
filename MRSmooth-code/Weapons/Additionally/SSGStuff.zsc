@@ -318,12 +318,12 @@ Extend Class MRIntWeaps_SuperShotgun//Dying
 		if(invoker.Dropped)invoker.Dropped.Destroy();
 		
 		Vector3 Pos = (Self.Pos.XY, Player.ViewZ);
-		Pos.XY += AngleToVector(Angle, 5*Cos(abs(Pitch)));
+		Pos.XY += AngleToVector(Angle+CRandom(5, 30), 5*Cos(abs(Pitch)));
 		Pos.Z -= 5*Sin(Pitch);
 		
 		Double Strn = 8;
 		Vector3 Vel = Self.Vel;
-		Vel += AngleToVector(Angle, Strn*Cos(abs(Pitch)));
+		Vel += AngleToVector(Angle+CRandom(-40, 40), Strn*Cos(abs(Pitch)));
 		Vel.Z -= Strn*Sin(Pitch);
 
 		invoker.Dropped = MRIntWeaps_FlyingWeapon.Throw("SGN2A0", "MRIntW/SuperShotgunBounce", Pos, Vel, .3, Caller:Self);
