@@ -51,9 +51,9 @@ Pistol
 {
 	P1SG A (textures) - Ready
 	P1SG HBCFJGEDKI (textures) - Firing animation
-	P2SG A (textures) - Second hand
-	P2SG B (textures) - Background of second hand
-	P2SG C (textures) - Pointing hand
+	P1SG X (textures) - Second hand
+	P1SG Y (textures) - Background of second hand
+	P1SG Z (textures) - Pointing hand
 		
 	P1SF ABC (texture) - Light on the barrel from flash
 	P1SF DEF - Flash animation
