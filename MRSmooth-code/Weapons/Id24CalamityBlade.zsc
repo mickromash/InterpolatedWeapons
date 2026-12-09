@@ -3,6 +3,7 @@ class MRIntWeaps_ID24CalamityBlade : ID24CalamityBlade // Heatwave Generator
 	Default{
 		Weapon.SlotNumber 7;
 		Weapon.SlotPriority 32766;
+		FloatSpeed 3;
 	}
 	
 	Const Lay1 = 10;
@@ -10,21 +11,36 @@ class MRIntWeaps_ID24CalamityBlade : ID24CalamityBlade // Heatwave Generator
 	Const RLimb = Lay1-1;
 	Const Flash = LLimb-1;
 	Const Flare = Flash-1;
+	Const LayHand = Lay1+1;
+	Const HandAnim = LayHand+1;
 	
 	Bool MidAir;
-	Double FireState, LastFireFrame, FireFrame;
+	Double FireState, LastFireFrame, FireFrame, MiscFloat;
 	Vector2 LimbOffset, OldLimbOffset;
+	Bool LimbStay;
 	
 	MRIntWeaps_Fist Handler;
 	int BobState;
 	
 	int SwitchAnim, SwitchState;
 	
+	Double Recoil;
 	Override Void DoEffect()
 	{
-		if(Owner.Player.ReadyWeapon != Self || Health<1)Return;
+		if(!Owner || !Owner.Player || Owner.Player.ReadyWeapon != Self || Owner.Health<1)Return;
 		
-		Handler = MRIntWeaps_Fist(Owner.FindInventory("MRIntWeaps_Fist"));
+		if(!Handler)Handler = MRIntWeaps_Fist(Owner.FindInventory("MRIntWeaps_Fist"));
+		
+		if(Owner.Player.Cmd.Buttons&BT_RELOAD && !(Owner.Player.OldButtons&BT_RELOAD)){
+			if(!Owner.Player.FindPSprite(LayHand))Owner.Player.SetPsprite(LayHand, FindState("HandPullingLimb"));
+			else if(Owner.Player.GetPSprite(LayHand).Frame == 5)Owner.Player.SetPsprite(LayHand, FindState("HandBackOff"));
+		}
+		
+		if(Recoil>0){
+			Double Recover = .125*Owner.GetCVar("MRIntW_RecoilRecover");
+			Recoil -= Recover;
+			Owner.A_SetPitch(Owner.Pitch+Recover*Owner.GetCVar("MRIntW_RecoilAmount"));
+		}
 	}
 	
 	Override Void PostBeginPlay()
@@ -77,6 +93,13 @@ class MRIntWeaps_ID24CalamityBlade : ID24CalamityBlade // Heatwave Generator
 		}
 	}
 	
+	Action Void A_GlovesColor()
+	{
+		Let Feest = MRIntWeaps_Fist(FindInventory("MRIntWeaps_Fist"));
+		if(!Feest)Return;
+		
+		Player.GetPSprite(OverlayId()).Translation = Feest.GlovesTrans;
+	}
 	States{
 	RLimb:
 		H2TO A 1;
@@ -194,6 +217,7 @@ class MRIntWeaps_ID24CalamityBlade : ID24CalamityBlade // Heatwave Generator
 			invoker.SwitchState--;
 		}
 		#### # 1 {
+			invoker.LimbStay = false;
 			A_OverlayMoveTo(Lay1, 0, 32, .8);
 			invoker.LimbOffset *= .9;
 			if(invoker.FireState>1){
@@ -230,7 +254,15 @@ class MRIntWeaps_ID24CalamityBlade : ID24CalamityBlade // Heatwave Generator
 		H1TG A 1 {
 			A_IdleAnimation();
 			
-			if(Player.Cmd.Buttons&BT_ALTATTACK && !(Player.FindPSprite(Flash) && InStateSequence(Player.FindPSprite(Flash).CurState, invoker.FindState("GunFlash"))))invoker.FireState += 1;
+			if((Player.Cmd.Buttons&BT_ALTATTACK && !(Player.FindPSprite(Flash) && InStateSequence(Player.FindPSprite(Flash).CurState, invoker.FindState("GunFlash")))) || invoker.LimbStay){
+				invoker.FireState += 1;
+				if(GetAge()%3==0 && MRIntW_ScreenShake>1){
+					Double Pow = invoker.FireState;
+					Pow /= 20;
+					Pow *= MRIntW_ScreenShakeAmount;
+					A_QuakeEx(Pow,0,Pow, 6, 0, .5, "", QF_RELATIVE|QF_SCALEUP|QF_SCALEDOWN|QF_WAVE, 20*Pow,0,15*Pow, rollIntensity: 2*Pow, rollwave: 1*Pow);
+				}
+			}
 			else if(invoker.FireState>1)invoker.FireState -= 1;
 			else invoker.FireState *= .5;
 			
@@ -292,25 +324,37 @@ class MRIntWeaps_ID24CalamityBlade : ID24CalamityBlade // Heatwave Generator
 			A_OverlayMoveTo(Lay1, 0, 30+invoker.LastFireFrame*5, 1-(((invoker.LastFireFrame+1)/9)));
 		}
 		H1TG ### 1 {
-			if(invoker.FireState>1)invoker.FireState -= .5;
-			else invoker.FireState *= .5;
+			if(Player.Cmd.Buttons&BT_ALTATTACK)invoker.FireState += 1;
+			else {
+				if(invoker.FireState>1)invoker.FireState -= .5;
+				else invoker.FireState *= .5;
+			}
+			invoker.FireState = Clamp(invoker.FireState, 0, 3);
 			A_OverlayMoveTo(Lay1, 0, 30+invoker.LastFireFrame*6, 1-(((invoker.LastFireFrame+1)/9)));
 		}
 		H1TG # 1 {
-			if(invoker.FireState>1)invoker.FireState -= .5;
-			else invoker.FireState *= .5;
+			if(Player.Cmd.Buttons&BT_ALTATTACK)invoker.FireState += 1;
+			else {
+				if(invoker.FireState>1)invoker.FireState -= .5;
+				else invoker.FireState *= .5;
+			}
+			invoker.FireState = Clamp(invoker.FireState, 0, 3);
 			A_OverlayOffset(Flash, 0, -3, WOF_ADD);
 		}
 		H1TG ########## 1 {
-			if(invoker.FireState>1)invoker.FireState -= .5;
-			else invoker.FireState *= .5;
+			if(Player.Cmd.Buttons&BT_ALTATTACK)invoker.FireState += 1;
+			else {
+				if(invoker.FireState>1)invoker.FireState -= .5;
+				else invoker.FireState *= .5;
+			}
+			invoker.FireState = Clamp(invoker.FireState, 0, 3);
 			A_OverlayMoveTo(Lay1, 0, 0, .7);
 		}
 		Goto GunWait;
 	
 	GunFlash:
 		H1TC A 1 BRIGHT{
-			A_OverlayFlags(Flash, PSPF_ALPHA|PSPF_RENDERSTYLE, true);
+			A_OverlayFlags(Flash, PSPF_FORCESTYLE|PSPF_FORCEALPHA|PSPF_ALPHA|PSPF_RENDERSTYLE, true);
 			A_OverlayPivot(Flash, .5, 1);
 			invoker.LastFireFrame = -1;
 			A_OverlayScale(Flash, 1, 0);
@@ -357,6 +401,13 @@ class MRIntWeaps_ID24CalamityBlade : ID24CalamityBlade // Heatwave Generator
 			A_FiringParticles(Stayt*20+(Player.GetPSprite(Flash).Scale.X-1)*50);
 			
 			if(Stayt<0)Player.SetPsprite(Flash, Null);
+			
+			if(GetAge()%3==0 && MRIntW_ScreenShake>1){
+				Double Pow = Stayt+4;
+				Pow /= 10;
+				Pow *= MRIntW_ScreenShakeAmount;
+				A_QuakeEx(Pow,0,Pow, 6, 0, .5, "", QF_RELATIVE|QF_SCALEUP|QF_SCALEDOWN|QF_WAVE, 20*Pow,0,15*Pow, rollIntensity: 2*Pow, rollwave: 1*Pow);
+			}
 		}
 		Wait;
 	GunFlash2:
@@ -367,12 +418,18 @@ class MRIntWeaps_ID24CalamityBlade : ID24CalamityBlade // Heatwave Generator
 			A_OverlayScale(Flash, 1, 1, WOF_INTERPOLATE);
 			A_OverlayFlags(Flash, PSPF_INTERPOLATE, !Player.GetPSprite(Flash).FirstTic);
 			if(MRIntW_NoMuzzleFlash)A_OverlayRenderStyle(Flash, STYLE_None);
-			
 		}
 		#### A 1 BRIGHT A_OverlayScale(Flash, 2, 1.1, WOF_INTERPOLATE);
 		#### BB 1 BRIGHT;
-		#### BBBBBBBBBBBB 1 BRIGHT{
-			Player.GetPSprite(Flash).Scale = (.1,.1)+(Player.GetPSprite(Flash).Scale-(.1,.1))*.8;
+		#### BB 1 BRIGHT{
+			A_OverlayPivot(Flash, .5, .65);
+			Player.GetPSprite(Flash).Scale *= .9;
+		}
+		#### BB 1 BRIGHT{
+			Player.GetPSprite(Flash).Scale *= .7;
+		}
+		#### ##### 1 BRIGHT{
+			Player.GetPSprite(Flash).Scale *= .4;
 		}
 		Stop;
 	GunFlashFlare:
@@ -382,13 +439,13 @@ class MRIntWeaps_ID24CalamityBlade : ID24CalamityBlade // Heatwave Generator
 			A_OverlayFlags(OverlayId(), PSPF_RENDERSTYLE|PSPF_FORCESTYLE|PSPF_FORCEALPHA, true);
 			A_OverlayPivot(OverlayId(), .5, .7);
 			
-			if(GetRenderStyle()!=STYLE_Normal && Alpha<1 && GetCVar("r_drawfuzz")!=0){//Not drawing overlays if got partial invisibility and fuzz mode is not set to tranlsucent
-				A_OverlayRenderStyle(OverlayID(), STYLE_None);
-			}
-			else {
+			//if(GetRenderStyle()!=STYLE_Normal && Alpha<1 && GetCVar("r_drawfuzz")!=0){//Not drawing overlays if got partial invisibility and fuzz mode is not set to tranlsucent
+			//	A_OverlayRenderStyle(OverlayID(), STYLE_None);
+			//}
+			//else {
 				A_OverlayRenderStyle(OverlayId(), STYLE_ADD);
 				A_OverlayAlpha(OverlayId(), .3+CFRandom(-.1, .1));
-			}
+			//}
 			
 			if(!MRIntW_FlashFlare){A_OverlayRenderStyle(OverlayId(), STYLE_NONE);Return;}
 			
@@ -415,7 +472,7 @@ class MRIntWeaps_ID24CalamityBlade : ID24CalamityBlade // Heatwave Generator
 			else {
 				YOffset = 80+Player.GetPSprite(Flash).Y;
 				Scale = (Player.GetPSprite(Flash).Scale.X*1.5, Player.GetPSprite(Flash).Scale.Y)*1.3;
-				A_OverlayPivot(OverlayId(), .5, 1);
+				A_OverlayPivot(OverlayId(), .5, Player.GetPSprite(Flash).Pivot.Y+.2);
 			}
 			
 			A_OverlayScale(Flare, Scale.X, Scale.Y, WOF_INTERPOLATE);
@@ -426,7 +483,228 @@ class MRIntWeaps_ID24CalamityBlade : ID24CalamityBlade // Heatwave Generator
 			Player.GetPSprite(OverlayId()).OldY = YOffset + Player.GetPSprite(Lay1).OldY;
 		}
 		Wait;
+		
+	HandPullingLimb:
+		CH1H A 1 {
+			A_GlovesColor();
+			
+			A_OverlayOffset(LayHand, -140, 60);
+			A_OverlayRotate(LayHand, -20);
+			A_OverlayScale(LayHand, 1.2, 1.2);
+			A_OverlayPivot(LayHand, 1, 0);
+		}
+		#### ## 1 A_OverlayOffset(LayHand, 8, -10, WOF_ADD);
+		#### # 0 A_Overlay(HandAnim, "HandAnim");
+		#### ######## 1 {
+			Vector2 Ofst = (0,0);
+			Double Rot = 0;
+			Switch(Player.GetPSprite(LLimb).Frame){
+				Case 1:
+					Ofst = (-15, 5);
+					Break;
+				Case 2:
+					Ofst = (-20, 15);
+					Break;
+				Case 3:
+					Ofst = (-35, 22);
+					Rot = 5;
+					Break;
+			}
+			
+			A_OverlayMoveTo(LayHand, -30 + Ofst.X, -70 + Ofst.Y, .8);
+			Player.GetPSprite(LayHand).Scale = (1,1)+(Player.GetPSprite(LayHand).Scale-(1,1))*.8;
+			Player.GetPSprite(LayHand).Rotation = -20+Rot+(Player.GetPSprite(LayHand).Rotation-(-20+Rot))*.8;
+			A_OverlayFlags(LayHand, PSPF_INTERPOLATE, !Player.GetPSprite(LayHand).FirstTic);
+		}
+		P1SH F 1 {
+			Vector2 Ofst = (0,0);
+			Double Rot = 0;
+			Switch(Player.GetPSprite(LLimb).Frame){
+				Case 1:
+					Ofst = (-15, 5);
+					Break;
+				Case 2:
+					Ofst = (-20, 15);
+					Break;
+				Case 3:
+					Ofst = (-35, 22);
+					Rot = 5;
+					Break;
+			}
+			
+			A_OverlayRotate(LayHand, Rot);
+			A_OverlayPivot(LayHand, 1, 1);
+			A_OverlayFlags(LayHand, PSPF_INTERPOLATE, false);
+			A_OverlayScale(LayHand, 1, 1);
+			Player.GetPSprite(LayHand).OldX = Ofst.X + 1;
+			Player.GetPSprite(LayHand).OldY = Ofst.Y -2;
+			
+			A_OverlayOffset(LayHand, Player.GetPSprite(Lay1).X + Ofst.X, Player.GetPSprite(Lay1).Y + Ofst.Y, WOF_INTERPOLATE);
+			
+			if(MRIntW_ScreenShake>1){
+				Double Pow = MRIntW_ScreenShakeAmount*.5;
+				A_QuakeEx(Pow,0,Pow, 10, 0, .5, "", QF_RELATIVE|QF_SCALEUP|QF_SCALEDOWN|QF_WAVE, 2,0,2, rollIntensity: Pow, rollwave: 1);
+			}
+		}
+		#### # 1 {
+			Vector2 Ofst = (0,0);
+			Double Rot = 0;
+			Switch(Player.GetPSprite(LLimb).Frame){
+				Case 1:
+					Ofst = (-10, 5);
+					Break;
+				Case 2:
+					Ofst = (-20, 15);
+					Break;
+				Case 3:
+					Ofst = (-35, 22);
+					Rot = 5;
+					Break;
+			}
+			A_OverlayOffset(LayHand, Player.GetPSprite(LLimb).X + Ofst.X, Player.GetPSprite(LLimb).Y + Ofst.Y, WOF_INTERPOLATE);
+			
+			A_OverlayRotate(LayHand, Rot, WOF_INTERPOLATE);
+			
+			A_OverlayFlags(LayHand, PSPF_INTERPOLATE, !Player.GetPSprite(LayHand).FirstTic);
+		}
+		Wait;
+	HandBackOff:
+		CH1H A 1 {
+			A_ClearOverlays(HandAnim, HandAnim);
+			A_OverlayFlags(LayHand, PSPF_INTERPOLATE, false);
+			
+			A_OverlayPivot(LayHand, 1, 0);
+			A_OverlayScale(LayHand, .95, .95);
+			A_OverlayRotate(LayHand, -20);
+			
+			Player.GetPSprite(LayHand).OldX = Player.GetPSprite(LayHand).X -55;
+			Player.GetPSprite(LayHand).OldY = Player.GetPSprite(LayHand).Y -45;
+			Player.GetPSprite(LayHand).X = Player.GetPSprite(LayHand).OldX - 8;
+			Player.GetPSprite(LayHand).Y = Player.GetPSprite(LayHand).OldY - 3;
+		}
+		#### # 1 {
+			invoker.LimbStay = false;
+			A_OverlayOffset(LayHand, -10, 5, WOF_ADD);
+			A_OverlayFlags(LayHand, PSPF_INTERPOLATE, !Player.GetPSprite(LayHand).FirstTic);
+		}
+		#### # 1 A_OverlayOffset(LayHand, -10, 10, WOF_ADD);
+		#### ###### 1 A_OverlayOffset(LayHand, -10, 20, WOF_ADD);
+		Stop;
+	HandStopPulling:
+		CH1H A 1 {
+			A_OverlayFlags(LayHand, PSPF_INTERPOLATE, false);
+			
+			A_OverlayPivot(LayHand, 1, 0);
+			A_OverlayScale(LayHand, .95, .95);
+			A_OverlayRotate(LayHand, -20);
+			
+			Player.GetPSprite(LayHand).OldX = Player.GetPSprite(LayHand).X -58;
+			Player.GetPSprite(LayHand).OldY = Player.GetPSprite(LayHand).Y -40;
+			Player.GetPSprite(LayHand).X = Player.GetPSprite(LayHand).OldX - 40;
+			Player.GetPSprite(LayHand).Y = Player.GetPSprite(LayHand).OldY + 20;
+		}
+		#### # 1 {
+			A_OverlayRotate(LayHand, 4, WOF_ADD);
+			A_OverlayOffset(LayHand, -25, 30, WOF_ADD);
+			A_OverlayFlags(LayHand, PSPF_INTERPOLATE, !Player.GetPSprite(LayHand).FirstTic);
+			
+			A_OverlayOffset(Lay1, 0, -4, WOF_ADD);
+		}
+		#### # 1 {
+			invoker.LimbStay = false;
+			A_OverlayRotate(LayHand, 2, WOF_ADD);
+			A_OverlayOffset(LayHand, -30, 40, WOF_ADD);
+			A_OverlayMoveTo(Lay1, 0, 1, .9);
+		}
+		#### #### 1 {
+			A_OverlayRotate(LayHand, 1, WOF_ADD);
+			A_OverlayOffset(LayHand, -7, 7, WOF_ADD);
+			A_OverlayMoveTo(Lay1, 0, 2, .8);
+		}
+		Goto HandBackOff+2;
 	
+	HandAnim:
+		TNT1 A 3 {
+			A_SetTics(CRandom(12, 20));
+			invoker.MiscFloat =  0;
+		}
+		TNT1 A 1 {
+			invoker.FireState = CFRandom(.5, 1);
+			A_OverlayOffset(LayHand, CFRandom(-.5, .5), CFRandom(-.5, .5), WOF_ADD);
+			A_OverlayMoveTo(Lay1, 0, 2, .9);
+			
+			invoker.MiscFloat+=.1;
+			if(invoker.MiscFloat>.9){
+				if(invoker.MiscFloat>1){
+					if(CRandom(0, 9)==0)invoker.MiscFloat -= CFRandom(.3, .6);
+					else invoker.MiscFloat = .9;
+				}
+				else {
+					if(CRandom(0, 3)==0)invoker.MiscFloat = 1;
+					else invoker.MiscFloat = .9;
+				}
+			}
+			
+			if(CRandom(0, 10)==0)A_StartSound(invoker.SndHolding, CHAN_AUTO, volume:CFRandom(.3, 1), pitch:(invoker.MiscFloat*.1+CFRandom(0, .025))*i_timescale);
+			
+			if(CRandom(0, 30)==0){
+				A_StartSound(invoker.SndHolding, CHAN_AUTO, volume:CFRandom(.3, 1), pitch:(invoker.MiscFloat*.1+CFRandom(.3, .35))*i_timescale);
+				invoker.FireState+=.5;
+				A_MoveState();
+			}
+			else if(GetAge()%3==0 && MRIntW_ScreenShake>1){
+				Double Pow = .5;
+				Pow *= MRIntW_ScreenShakeAmount;
+				A_QuakeEx(Pow,0,Pow, 6, 0, .5, "", QF_RELATIVE|QF_SCALEUP|QF_SCALEDOWN|QF_WAVE, 20*Pow,0,15*Pow, rollIntensity: 2*Pow, rollwave: 1*Pow);
+			}
+		}
+		Wait;
+		TNT1 A 1 {
+			invoker.FireState = CFRandom(1.6, 2.1);
+			A_OverlayOffset(LayHand, CFRandom(-.5, .5), CFRandom(-.5, .5), WOF_ADD);
+			A_OverlayMoveTo(Lay1, 0, 5, .9);
+			
+			invoker.MiscFloat+=.1;
+			if(invoker.MiscFloat>1.9){
+				if(invoker.MiscFloat>2){
+					if(CRandom(0, 9)==0)invoker.MiscFloat -= CFRandom(.3, .6);
+					else invoker.MiscFloat = 1.9;
+				}
+				else {
+					if(CRandom(0, 3)==0)invoker.MiscFloat = 2;
+					else invoker.MiscFloat = 1.9;
+				}
+			}
+			
+			if(CRandom(0, 10)==0)A_StartSound(invoker.SndHolding, CHAN_AUTO, volume:CFRandom(.3, 1), pitch:(invoker.MiscFloat*.1+CFRandom(0, .025))*i_timescale);
+			
+			if(CRandom(0, 50)==0){
+				A_StartSound(invoker.SndHolding, CHAN_AUTO, volume:CFRandom(.3, 1), pitch:(invoker.MiscFloat*.1+CFRandom(-.1, .1))*i_timescale);
+				invoker.FireState+=.5;
+				A_MoveState();
+			}
+			else if(GetAge()%3==0 && MRIntW_ScreenShake>1){
+				Double Pow = .5;
+				Pow *= MRIntW_ScreenShakeAmount;
+				A_QuakeEx(Pow,0,Pow, 6, 0, .5, "", QF_RELATIVE|QF_SCALEUP|QF_SCALEDOWN|QF_WAVE, 20*Pow,0,15*Pow, rollIntensity: 2*Pow, rollwave: 1*Pow);
+			}
+		}
+		Wait;
+		TNT1 AAAAAA 1 {
+			invoker.LimbStay = true;
+			A_OverlayMoveTo(Lay1, 0, 9, .6);
+			if(GetAge()%3==0 && MRIntW_ScreenShake>1){
+				Double Pow = 1;
+				Pow *= MRIntW_ScreenShakeAmount;
+				A_QuakeEx(Pow,0,Pow, 6, 0, .5, "", QF_RELATIVE|QF_SCALEUP|QF_SCALEDOWN|QF_WAVE, 20*Pow,0,15*Pow, rollIntensity: 2*Pow, rollwave: 1*Pow);
+			}
+		}
+		TNT1 A 0 {
+			Player.SetPsprite(LayHand, invoker.FindState("HandStopPulling"));
+			A_OverlayOffset(Lay1, CFRandom(-2, 2), -18, WOF_ADD);
+		}
+		TNT1 A 0 {invoker.LimbStay = false;}
+		Stop;
 	
 	//Default states
 	
@@ -518,7 +796,19 @@ class MRIntWeaps_ID24CalamityBlade : ID24CalamityBlade // Heatwave Generator
 		HETF A 0 BRIGHT MBF21_WeaponProjectile("ID24IncineratorProjectile", 20, 0, 0, 0);
 		HETF A 0 BRIGHT MBF21_WeaponProjectile("ID24IncineratorProjectile", 25, 0, 0, 0);
 		HETF A 0 BRIGHT MBF21_WeaponProjectile("ID24IncineratorProjectile", 30, 0, 0, 0);
-		HETF A 0 BRIGHT MBF21_WeaponProjectile("ID24IncineratorProjectile", 35, 0, 0, 0);
+		HETF A 0 BRIGHT {
+			MBF21_WeaponProjectile("ID24IncineratorProjectile", 35, 0, 0, 0);
+			//Recoil
+			if(GetCVar("MRIntW_Recoil")){
+				invoker.Recoil=4;
+				A_SetPitch(Pitch-4*GetCVar("MRIntW_RecoilAmount"), GetCVar("MRIntW_RecoilRecover")?0:SPF_INTERPOLATE);
+			}
+			
+			if(MRIntW_ScreenShake){
+				Double Amnt = MRIntW_ScreenShakeAmount;
+				A_QuakeEx(5*Amnt,0,-.15*Amnt, 35, 0, .5, "", QF_RELATIVE|QF_SCALEDOWN|QF_WAVE, 2,0,10, rollIntensity: .17*Amnt, rollwave: 10);
+			}
+		}
 		Goto FireAnim;
 	Hold3FireProjectiles:
 		HETF A 0 BRIGHT MBF21_WeaponProjectile("ID24IncineratorProjectile", -27.5, 0, 0, 0);
@@ -532,7 +822,19 @@ class MRIntWeaps_ID24CalamityBlade : ID24CalamityBlade // Heatwave Generator
 		HETF A 0 BRIGHT MBF21_WeaponProjectile("ID24IncineratorProjectile", 12.5, 0, 0, 0);
 		HETF A 0 BRIGHT MBF21_WeaponProjectile("ID24IncineratorProjectile", 17.5, 0, 0, 0);
 		HETF A 0 BRIGHT MBF21_WeaponProjectile("ID24IncineratorProjectile", 22.5, 0, 0, 0);
-		HETF A 0 BRIGHT MBF21_WeaponProjectile("ID24IncineratorProjectile", 27.5, 0, 0, 0);
+		HETF A 0 BRIGHT {
+			MBF21_WeaponProjectile("ID24IncineratorProjectile", 27.5, 0, 0, 0);
+			//Recoil
+			if(GetCVar("MRIntW_Recoil")){
+				invoker.Recoil=3;
+				A_SetPitch(Pitch-3*GetCVar("MRIntW_RecoilAmount"), GetCVar("MRIntW_RecoilRecover")?0:SPF_INTERPOLATE);
+			}
+			
+			if(MRIntW_ScreenShake){
+				Double Amnt = MRIntW_ScreenShakeAmount;
+				A_QuakeEx(4*Amnt,0,.15*Amnt, 30, 0, .5, "", QF_RELATIVE|QF_SCALEDOWN|QF_WAVE, 2,0,10, rollIntensity: .15*Amnt, rollwave: 6);
+			}
+		}
 		Goto FireAnim;
 	Hold2FireProjectiles:
 		HETF A 0 BRIGHT MBF21_WeaponProjectile("ID24IncineratorProjectile", -20, 0, 0, 0);
@@ -543,7 +845,19 @@ class MRIntWeaps_ID24CalamityBlade : ID24CalamityBlade // Heatwave Generator
 		HETF A 0 BRIGHT MBF21_WeaponProjectile("ID24IncineratorProjectile", 5, 0, 0, 0);
 		HETF A 0 BRIGHT MBF21_WeaponProjectile("ID24IncineratorProjectile", 10, 0, 0, 0);
 		HETF A 0 BRIGHT MBF21_WeaponProjectile("ID24IncineratorProjectile", 15, 0, 0, 0);
-		HETF A 0 BRIGHT MBF21_WeaponProjectile("ID24IncineratorProjectile", 20, 0, 0, 0);
+		HETF A 0 BRIGHT {
+			MBF21_WeaponProjectile("ID24IncineratorProjectile", 20, 0, 0, 0);
+			//Recoil
+			if(GetCVar("MRIntW_Recoil")){
+				invoker.Recoil=2.5;
+				A_SetPitch(Pitch-2.5*GetCVar("MRIntW_RecoilAmount"), GetCVar("MRIntW_RecoilRecover")?0:SPF_INTERPOLATE);
+			}
+			
+			if(MRIntW_ScreenShake){
+				Double Amnt = MRIntW_ScreenShakeAmount;
+				A_QuakeEx(3*Amnt,0,.15*Amnt, 27, 0, .5, "", QF_RELATIVE|QF_SCALEDOWN|QF_WAVE, 2,0,10, rollIntensity: .14*Amnt, rollwave: 8);
+			}
+		}
 		Goto FireAnim;
 	Hold1FireProjectiles:
 		HETF A 0 BRIGHT MBF21_WeaponProjectile("ID24IncineratorProjectile", -12.5, 0, 0, 0);
@@ -551,12 +865,36 @@ class MRIntWeaps_ID24CalamityBlade : ID24CalamityBlade // Heatwave Generator
 		HETF A 0 BRIGHT MBF21_WeaponProjectile("ID24IncineratorProjectile", -2.5, 0, 0, 0);
 		HETF A 0 BRIGHT MBF21_WeaponProjectile("ID24IncineratorProjectile", 2.5, 0, 0, 0);
 		HETF A 0 BRIGHT MBF21_WeaponProjectile("ID24IncineratorProjectile", 7.5, 0, 0, 0);
-		HETF A 0 BRIGHT MBF21_WeaponProjectile("ID24IncineratorProjectile", 12.5, 0, 0, 0);
+		HETF A 0 BRIGHT {
+			MBF21_WeaponProjectile("ID24IncineratorProjectile", 12.5, 0, 0, 0);
+			//Recoil
+			if(GetCVar("MRIntW_Recoil")){
+				invoker.Recoil=2;
+				A_SetPitch(Pitch-2*GetCVar("MRIntW_RecoilAmount"), GetCVar("MRIntW_RecoilRecover")?0:SPF_INTERPOLATE);
+			}
+			
+			if(MRIntW_ScreenShake){
+				Double Amnt = MRIntW_ScreenShakeAmount;
+				A_QuakeEx(2.5*Amnt,0,.15*Amnt, 23, 0, .5, "", QF_RELATIVE|QF_SCALEDOWN|QF_WAVE, 2,0,10, rollIntensity: .12*Amnt, rollwave: 6);
+			}
+		}
 		Goto FireAnim;
 	Hold0FireProjectiles:
 		HETF A 0 BRIGHT MBF21_WeaponProjectile("ID24IncineratorProjectile", -5, 0, 0, 0);
 		HETF A 0 BRIGHT MBF21_WeaponProjectile("ID24IncineratorProjectile", 0, 0, 0, 0);
-		HETF A 0 BRIGHT MBF21_WeaponProjectile("ID24IncineratorProjectile", 5, 0, 0, 0);
+		HETF A 0 BRIGHT {
+			MBF21_WeaponProjectile("ID24IncineratorProjectile", 5, 0, 0, 0);
+			//Recoil
+			if(GetCVar("MRIntW_Recoil")){
+				invoker.Recoil=1.5;
+				A_SetPitch(Pitch-1.5*GetCVar("MRIntW_RecoilAmount"), GetCVar("MRIntW_RecoilRecover")?0:SPF_INTERPOLATE);
+			}
+			
+			if(MRIntW_ScreenShake){
+				Double Amnt = MRIntW_ScreenShakeAmount;
+				A_QuakeEx(2*Amnt,0,.15*Amnt, 20, 0, .5, "", QF_RELATIVE|QF_SCALEDOWN|QF_WAVE, 2,0,10, rollIntensity: .1*Amnt, rollwave: 4);
+			}
+		}
 		Goto FireAnim;
 	FireAnim:
 		TNT1 A 0 BRIGHT {
@@ -661,5 +999,10 @@ class MRIntWeaps_ID24CalamityBlade : ID24CalamityBlade // Heatwave Generator
 			A_OverlayRenderStyle(OverlayId(), STYLE_TRANSLUCENT);
 			Player.GetPSprite(OverlayId()).Alpha = Min(Player.GetPSprite(OverlayId()).Alpha, .5);
 		}
+	}
+	
+	Action Void A_MoveState(int Jump = 1, int Lay = 0){
+		if(Lay == 0)Lay = OverlayId();
+		Player.SetPsprite(Lay, Player.GetPSprite(Lay).CurState+Jump);
 	}
 }
