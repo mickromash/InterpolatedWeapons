@@ -484,6 +484,8 @@ Class MRIntWeaps_MainMenuHand: Object Ui
 
 class OptionMenuItemMRIntWeaps_ModSubMenu: OptionMenuItemSubmenu//Animated submenu item
 {
+	Const WeapTime = 3.0;
+	
 	Name mType, ActualType;
 	int Weaps, LastWeap, LastTick;
 	Bool WasSelected, Selected, PlayingAnim;
@@ -528,7 +530,7 @@ class OptionMenuItemMRIntWeaps_ModSubMenu: OptionMenuItemSubmenu//Animated subme
 			Case 'jump':
 			{
 				if(Chars.Size()<1){
-					For(int i=0;i<label.Length();){
+					For(uint i=0;i<label.Length();){
 						int Chr, Next;
 						[Chr, Next] = label.GetNextCodePoint(i);
 						
@@ -675,7 +677,7 @@ class OptionMenuItemMRIntWeaps_ModSubMenu: OptionMenuItemSubmenu//Animated subme
 					Double Angle;
 					
 					ChPs[i]++;
-					if(ChPs[i]>60*7*FPSScale){
+					if(ChPs[i]>60*WeapTime*FPSScale){
 						if(!Selected)Continue;
 						
 						ChPs[i] = 0;
@@ -684,13 +686,13 @@ class OptionMenuItemMRIntWeaps_ModSubMenu: OptionMenuItemSubmenu//Animated subme
 						else LastWeap = 1;
 					}
 					else {
-						if(ChPs[i]>60*6.8*FPSScale){
-							if(i<2)Pos = (1-(ChPs[i]-60*6.8*FPSScale)/(60*.2*FPSScale))*90;
-							if(i!=1)Angle = (1-(ChPs[i]-60*6.8*FPSScale)/(60*.2*FPSScale))*35;
+						if(ChPs[i]>60*(WeapTime-.2)*FPSScale){
+							if(i<2)Pos = (1-(ChPs[i]-60*(WeapTime-.2)*FPSScale)/(60*.2*FPSScale))*90;
+							if(i!=1)Angle = (1-(ChPs[i]-60*(WeapTime-.2)*FPSScale)/(60*.2*FPSScale))*35;
 						}
 						else if(ChPs[i]>20*FPSScale){
 							if(i<2)Pos = 90;
-							if(i!=1) Angle = 35;
+							if(i!=1)Angle = 35;
 						}
 						else {
 							if(i<2)Pos = (ChPs[i]/(20*FPSScale))*90;
@@ -757,11 +759,11 @@ class OptionMenuItemMRIntWeaps_ModSubMenu: OptionMenuItemSubmenu//Animated subme
 		
 		else if(WasSelected != Selected && !Selected && mType=='weapons'){
 			For(int i=0;i<ChPs.Size();i++){
-				if(ChPs[i]>60*6.8*FPSScale)Continue;
+				if(ChPs[i]>60*(WeapTime-.2)*FPSScale)Continue;
 				if(ChPs[i]<20*FPSScale){
-					ChPs[i] = 60*6.8*FPSScale+(20*FPSScale-ChPs[i])*.5;
+					ChPs[i] = 60*(WeapTime-.2)*FPSScale+(20*FPSScale-ChPs[i])*.5;
 				}
-				else ChPs[i] += Min(60*6.81*FPSScale-ChPs[i], 60*5.5*FPSScale);
+				else ChPs[i] += Min(60*(WeapTime-.19)*FPSScale-ChPs[i], 60*(WeapTime-1.5)*FPSScale);
 			}
 		}
 		
