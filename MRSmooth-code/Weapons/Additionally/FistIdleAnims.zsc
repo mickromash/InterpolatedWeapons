@@ -523,6 +523,7 @@ Extend Class MRIntWeaps_Fist
 				
 				if(!invoker.TargTarg || invoker.TargTarg.Health<1 || invoker.TargTarg != invoker.LineTarg.Target){
 					if(!Player.FindPSprite(MainLay+2+6) || !InStateSequence(Player.GetPSprite(MainLay+2+6).CurState, invoker.FindState("HandInfightDeath"))){
+						invoker.TargTarg = invoker.LineTarg.Target;
 						Player.SetPsprite(MainLay+2+6, invoker.FindState("HandInfightDeath"));
 						//if(CRandom(0,3)==1 && (!Player.FindPSprite(SecndLay+6) || !InStateSequence(Player.GetPSprite(SecndLay+6).CurState, invoker.FindState("HandInfightPraise"))))Player.SetPsprite(SecndLay+6, invoker.FindState("HandInfightPraise"));
 					}
