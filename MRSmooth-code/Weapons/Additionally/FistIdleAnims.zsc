@@ -2,7 +2,7 @@ Extend Class MRIntWeaps_Fist
 {
 	Bool Power2;
 	
-	Actor LineTarg;
+	Actor LineTarg, TargTarg;
 	int TargLastHP, TargTargLastHP, Leading, Attacking, NoTargDelay;
 	Vector2 FigOffset[2];
 	
@@ -39,16 +39,18 @@ Extend Class MRIntWeaps_Fist
 			}
 			#### # 0 {
 				A_ClearOverlays(MainLay+1, MainLay+10);
-				invoker.LineTarg = Null;
+				invoker.LineTarg = invoker.TargTarg = Null;
 				invoker.Leading = invoker.TargLastHP = invoker.TargTargLastHP = invoker.Attacking = 0;
 				FLineTraceData CheckAct;
 				Double PZ = height * .5 - floorclip + Player.mo.AttackZOffset*player.crouchFactor;
 				LineTrace(Angle, 1500, Pitch, 0, PZ, 0, 0, CheckAct);
 				
 				if(CheckAct.HitActor != Null){
-					if(CheckAct.HitActor.Target && CheckAct.HitActor.Target != Self)invoker.LineTarg = CheckAct.HitActor;
-				
-					if(invoker.LineTarg)Return ResolveState("SecndHandInfight");
+					if(CheckAct.HitActor.Target && CheckAct.HitActor.Target != Self){
+						invoker.LineTarg = CheckAct.HitActor;
+						invoker.TargTarg = invoker.LineTarg.Target;
+					}
+					if(invoker.LineTarg && invoker.TargTarg)Return ResolveState("SecndHandInfight");
 				}
 				
 				if(GetCVar("MRIntW_SecondFist")||(CountInv("PowerStrength") && GetCVar("MRIntW_BersShake")))Player.SetPsprite(MainLay, invoker.FindState("MainHandCoolIdle"));
@@ -484,7 +486,7 @@ Extend Class MRIntWeaps_Fist
 				}
 				
 				if(!Player.FindPSprite(OverlayId()+6) && Player.GetPSprite(OverlayId()).Frame != 10 && 
-					invoker.LineTarg.Target && invoker.LineTarg.Target != Self && Player.FindPSprite(MainLay+2) &&
+					invoker.TargTarg && invoker.TargTarg != Self && Player.FindPSprite(MainLay+2) &&
 					(InStateSequence(invoker.LineTarg.CurState, invoker.LineTarg.FindState("Missile"))||
 					InStateSequence(invoker.LineTarg.CurState, invoker.LineTarg.FindState("Melee")))
 				){
@@ -500,7 +502,7 @@ Extend Class MRIntWeaps_Fist
 					Player.SetPsprite(OverlayId()+6, invoker.FindState("HandInfightDodge"));
 				}
 				
-				if(!Player.FindPSprite(MainLay+2) && invoker.LineTarg.Target && invoker.LineTarg.Target.Health>0 && invoker.LineTarg.Target != Self){
+				if(!Player.FindPSprite(MainLay+2) && invoker.TargTarg && invoker.TargTarg.Health>0 && invoker.TargTarg != Self){
 					A_Overlay(MainLay+2, "MainHandInfight");
 					Player.GetPSprite(MainLay+2).X = Player.GetPSprite(SecndLay).X;
 					Player.GetPSprite(MainLay+2).Y = 100;
@@ -519,7 +521,7 @@ Extend Class MRIntWeaps_Fist
 					Return;
 				}
 				
-				if(!invoker.LineTarg.Target || invoker.LineTarg.Target.Health<1){
+				if(!invoker.TargTarg || invoker.TargTarg.Health<1 || invoker.TargTarg != invoker.LineTarg.Target){
 					if(!Player.FindPSprite(MainLay+2+6) || !InStateSequence(Player.GetPSprite(MainLay+2+6).CurState, invoker.FindState("HandInfightDeath"))){
 						Player.SetPsprite(MainLay+2+6, invoker.FindState("HandInfightDeath"));
 						//if(CRandom(0,3)==1 && (!Player.FindPSprite(SecndLay+6) || !InStateSequence(Player.GetPSprite(SecndLay+6).CurState, invoker.FindState("HandInfightPraise"))))Player.SetPsprite(SecndLay+6, invoker.FindState("HandInfightPraise"));
@@ -527,15 +529,15 @@ Extend Class MRIntWeaps_Fist
 					Return;
 				}
 				
-				if(!Player.FindPSprite(MainLay+2+6) && Player.GetPSprite(MainLay+2).Frame != 10 && invoker.LineTarg.Target &&
-					invoker.LineTarg.Target.Target == invoker.LineTarg &&(
-					InStateSequence(invoker.LineTarg.Target.CurState, invoker.LineTarg.Target.FindState("Missile"))||
-					InStateSequence(invoker.LineTarg.Target.CurState, invoker.LineTarg.Target.FindState("Melee")))
+				if(!Player.FindPSprite(MainLay+2+6) && Player.GetPSprite(MainLay+2).Frame != 10 && invoker.TargTarg &&
+					invoker.TargTarg == invoker.LineTarg &&(
+					InStateSequence(invoker.TargTarg.CurState, invoker.TargTarg.FindState("Missile"))||
+					InStateSequence(invoker.TargTarg.CurState, invoker.TargTarg.FindState("Melee")))
 				){
 					Player.SetPsprite(MainLay+2+6, invoker.FindState("HandInfightAttack"));
 					if(invoker.Leading == 0)invoker.Leading = -1;
 				}
-				if(!Player.FindPSprite(MainLay+2+6) && invoker.TargTargLastHP > invoker.LineTarg.Target.Health)
+				if(!Player.FindPSprite(MainLay+2+6) && invoker.TargTargLastHP > invoker.TargTarg.Health)
 				{
 					Player.SetPsprite(MainLay+2+6, invoker.FindState("HandInfightPain"));
 				}
@@ -556,7 +558,7 @@ Extend Class MRIntWeaps_Fist
 					if(Player.GetPSprite(MainLay+2).Y < Player.GetPSprite(SecndLay).Y)
 						Player.GetPSprite(MainLay+2).Y = Player.GetPSprite(SecndLay).Y+(Player.GetPSprite(MainLay+2).Y-Player.GetPSprite(SecndLay).Y)*.8;
 					
-					if(invoker.LineTarg.Health>0 || (invoker.LineTarg.Target && invoker.LineTarg.Target.Health<1))Player.GetPSprite(MainLay+2).X = CFRandom(-4, 4)*(GetAge()%2==0?1:-1);
+					if(invoker.LineTarg.Health>0 || (invoker.TargTarg && invoker.TargTarg.Health<1))Player.GetPSprite(MainLay+2).X = CFRandom(-4, 4)*(GetAge()%2==0?1:-1);
 				}
 				
 				A_CopyMaster(OverlayId(), MainLay, (75, 165) + (invoker.FigOffset[OverlayId()>SecndLay+6?1:0].X, invoker.FigOffset[OverlayId()>SecndLay+6?1:0].Y*.5), -90);
@@ -574,7 +576,7 @@ Extend Class MRIntWeaps_Fist
 		HandInfightAttack:
 			#### # 0 {
 				if(OverlayId()-6==SecndLay && invoker.LineTarg)A_StartSound(invoker.LineTarg.AttackSound, CHAN_VOICE, CHANF_LOCAL, .3, pitch:CFRandom(1.4, 1.45));
-				else if(invoker.LineTarg && invoker.LineTarg.Target)A_StartSound(invoker.LineTarg.Target.AttackSound, CHAN_VOICE, CHANF_LOCAL, .3, pitch:CFRandom(1.4, 1.45));
+				else if(invoker.LineTarg && invoker.TargTarg)A_StartSound(invoker.TargTarg.AttackSound, CHAN_VOICE, CHANF_LOCAL, .3, pitch:CFRandom(1.4, 1.45));
 			}
 			#### ### 1 {
 				A_OverlayMoveTo(OverlayId()-6, -68, -78, .7);
@@ -670,7 +672,7 @@ Extend Class MRIntWeaps_Fist
 				A_CopyMaster(OverlayId()-6, OverlayId()-4);
 				
 				if(OverlayId()-6==SecndLay && invoker.LineTarg && invoker.LineTarg.Health<invoker.TargLastHP)Player.SetPsprite(OverlayId(), invoker.FindState("HandInfightPain"));
-				if(OverlayId()-6!=SecndLay && invoker.LineTarg && invoker.LineTarg.Target && invoker.LineTarg.Target.Health<invoker.TargTargLastHP)Player.SetPsprite(OverlayId(), invoker.FindState("HandInfightPain"));
+				if(OverlayId()-6!=SecndLay && invoker.LineTarg && invoker.TargTarg && invoker.TargTarg.Health<invoker.TargTargLastHP)Player.SetPsprite(OverlayId(), invoker.FindState("HandInfightPain"));
 			}
 			#### # 1 {
 				A_OverlayOffset(OverlayId()-6, 4, CFRandom(4, 7), WOF_ADD);
@@ -681,7 +683,7 @@ Extend Class MRIntWeaps_Fist
 				A_CopyMaster(OverlayId()-6, OverlayId()-4);
 			
 				if(OverlayId()-6==SecndLay && invoker.LineTarg && invoker.LineTarg.Health<invoker.TargLastHP)Player.SetPsprite(OverlayId(), invoker.FindState("HandInfightPain"));
-				if(OverlayId()-6!=SecndLay && invoker.LineTarg && invoker.LineTarg.Target && invoker.LineTarg.Target.Health<invoker.TargTargLastHP)Player.SetPsprite(OverlayId(), invoker.FindState("HandInfightPain"));
+				if(OverlayId()-6!=SecndLay && invoker.LineTarg && invoker.TargTarg && invoker.TargTarg.Health<invoker.TargTargLastHP)Player.SetPsprite(OverlayId(), invoker.FindState("HandInfightPain"));
 			}
 			#### #### 1{
 				A_OverlayOffset(OverlayId()-6, CFRandom(-.1, .1), CFRandom(-.1, .1), WOF_ADD);
@@ -692,7 +694,7 @@ Extend Class MRIntWeaps_Fist
 				A_CopyMaster(OverlayId()-6, OverlayId()-4);
 			
 				if(OverlayId()-6==SecndLay && invoker.LineTarg && invoker.LineTarg.Health<invoker.TargLastHP)Player.SetPsprite(OverlayId(), invoker.FindState("HandInfightPain"));
-				if(OverlayId()-6!=SecndLay && invoker.LineTarg && invoker.LineTarg.Target && invoker.LineTarg.Target.Health<invoker.TargTargLastHP)Player.SetPsprite(OverlayId(), invoker.FindState("HandInfightPain"));
+				if(OverlayId()-6!=SecndLay && invoker.LineTarg && invoker.TargTarg && invoker.TargTarg.Health<invoker.TargTargLastHP)Player.SetPsprite(OverlayId(), invoker.FindState("HandInfightPain"));
 			}
 			#### ###### 1 {
 				A_OverlayMoveTo(OverlayId()-6, 0, -40, CFRandom(.6, .7));
@@ -701,7 +703,7 @@ Extend Class MRIntWeaps_Fist
 				A_CopyMaster(OverlayId()-6, OverlayId()-4);
 			
 				if(OverlayId()-6==SecndLay && invoker.LineTarg && invoker.LineTarg.Health<invoker.TargLastHP)Player.SetPsprite(OverlayId(), invoker.FindState("HandInfightPain"));
-				if(OverlayId()-6!=SecndLay && invoker.LineTarg && invoker.LineTarg.Target && invoker.LineTarg.Target.Health<invoker.TargTargLastHP)Player.SetPsprite(OverlayId(), invoker.FindState("HandInfightPain"));
+				if(OverlayId()-6!=SecndLay && invoker.LineTarg && invoker.TargTarg && invoker.TargTarg.Health<invoker.TargTargLastHP)Player.SetPsprite(OverlayId(), invoker.FindState("HandInfightPain"));
 			}
 			#### # 1 {
 				A_OverlayOffset(OverlayId()-6, 0, -40, WOF_INTERPOLATE);
@@ -713,7 +715,7 @@ Extend Class MRIntWeaps_Fist
 		HandInfightPain:
 			#### # 0 {
 				if(OverlayId()-6==SecndLay && invoker.LineTarg)A_StartSound(invoker.LineTarg.PainSound, CHAN_VOICE, CHANF_LOCAL, .3, pitch:CFRandom(1.4, 1.45));
-				else if(invoker.LineTarg && invoker.LineTarg.Target)A_StartSound(invoker.LineTarg.Target.PainSound, CHAN_VOICE, CHANF_LOCAL, .3, pitch:CFRandom(1.4, 1.45));
+				else if(invoker.LineTarg && invoker.TargTarg)A_StartSound(invoker.TargTarg.PainSound, CHAN_VOICE, CHANF_LOCAL, .3, pitch:CFRandom(1.4, 1.45));
 			}
 			#### ## 1 {
 				A_OverlayMoveTo(OverlayId()-6, -16, -40+CRandomPick(-4, 4), .6);
@@ -753,7 +755,7 @@ Extend Class MRIntWeaps_Fist
 		HandInfightDeath:
 			#### # 0 {
 				if(OverlayId()-6==SecndLay && invoker.LineTarg)A_StartSound(invoker.LineTarg.DeathSound, CHAN_VOICE, CHANF_LOCAL, .3, pitch:CFRandom(1.4, 1.45));
-				else if(invoker.LineTarg && invoker.LineTarg.Target)A_StartSound(invoker.LineTarg.Target.DeathSound, CHAN_VOICE, CHANF_LOCAL, .3, pitch:CFRandom(1.4, 1.45));
+				else if(invoker.LineTarg && invoker.TargTarg)A_StartSound(invoker.TargTarg.DeathSound, CHAN_VOICE, CHANF_LOCAL, .3, pitch:CFRandom(1.4, 1.45));
 			}
 			#### ## 1 {
 				A_OverlayOffset(OverlayId()-6, -CFRandom(9, 14), -CFRandom(2, 4), WOF_ADD);
@@ -932,7 +934,7 @@ Extend Class MRIntWeaps_Fist
 				int Lay = OverlayId();
 				
 				Let Act = invoker.LineTarg;
-				if(Lay>MainLay+1)Act = invoker.LineTarg.Target;
+				if(Lay>MainLay+1)Act = invoker.TargTarg;
 				
 				if(!Act){
 					A_ClearOverlays(Lay, Lay);
@@ -990,7 +992,7 @@ Extend Class MRIntWeaps_Fist
 				
 				if(Player.GetPSprite(Lay-1).Frame==10){
 					Let Act = invoker.LineTarg;
-					if(Lay>MainLay+1 && Act)Act = invoker.LineTarg.Target;
+					if(Lay>MainLay+1 && Act)Act = invoker.TargTarg;
 					
 					if(!Act || Act == Self)Return;
 					
@@ -1044,7 +1046,7 @@ Extend Class MRIntWeaps_Fist
 				Player.GetPSprite(Lay).bMirror = Player.GetPSprite(Lay-1).bMirror;
 				
 				invoker.TargLastHP = invoker.LineTarg.Health;
-				if(invoker.LineTarg.Target)invoker.TargTargLastHP = invoker.LineTarg.Target.Health;
+				if(invoker.TargTarg)invoker.TargTargLastHP = invoker.TargTarg.Health;
 			}
 			Wait;
 		
