@@ -523,7 +523,7 @@ Class MRIntWeaps_Chaingun: Chaingun Replaces Chaingun
 			}
 			#### # 0 {
 				if(invoker.IdleDelay>35 && GetCVar("MRIntW_IdleAnims")>1 && abs(invoker.BobState)<2 
-					&& !(Player.FindPSprite(Hand) && Player.FindPSprite(Hand).CurState))
+					&& !(Player.FindPSprite(Hand) && Player.FindPSprite(Hand).CurState) && !(Player.FindPSprite(Hand1) && Player.FindPSprite(Hand1).CurState))
 				{
 					invoker.IdleDelay = -35*CRandom(20, 40);
 					if(abs(invoker.Speed)>2){
@@ -1062,6 +1062,8 @@ Class MRIntWeaps_Chaingun: Chaingun Replaces Chaingun
 					Double Amnt = MRIntW_ScreenShakeAmount;
 					A_QuakeEx(.08*Amnt,0,.15*Amnt, 19, 0, .5, "", QF_RELATIVE|QF_SCALEDOWN|QF_WAVE, 7,0,4, rollIntensity: .2*Amnt, rollwave: 2);
 				}
+				
+				if(!(Player.FindPSprite(AnimLay) && InStateSequence(Player.FindPSprite(AnimLay).CurState, invoker.FindState("GunFire"))))A_Overlay(AnimLay, "ManualRotateAnim");
 			}
 			#### # 1 {
 				invoker.Speed -= (invoker.ConterClock?-30:30)*CFRandom(1, 3);
@@ -1093,6 +1095,9 @@ Class MRIntWeaps_Chaingun: Chaingun Replaces Chaingun
 				invoker.LastRot = 1;
 				A_OverlayOffset(Hand, -40, 10, WOF_ADD);
 				A_OverlayRotate(Hand, -2, WOF_ADD);
+				
+				
+				if(!(Player.FindPSprite(AnimLay) && InStateSequence(Player.FindPSprite(AnimLay).CurState, invoker.FindState("GunFire"))))A_Overlay(AnimLay, "ManualRotateAnimA");
 				
 				if(MRIntW_ScreenShake>1){
 					Double Amnt = MRIntW_ScreenShakeAmount;
@@ -1132,6 +1137,8 @@ Class MRIntWeaps_Chaingun: Chaingun Replaces Chaingun
 				invoker.LastRot = 2;
 				A_OverlayOffset(Hand, -40, -10, WOF_ADD);
 				A_OverlayRotate(Hand, -5, WOF_ADD);
+				
+				if(!(Player.FindPSprite(AnimLay) && InStateSequence(Player.FindPSprite(AnimLay).CurState, invoker.FindState("GunFire"))))A_Overlay(AnimLay, "ManualRotateAnimB");
 				
 				if(MRIntW_ScreenShake>1){
 					Double Amnt = MRIntW_ScreenShakeAmount;
@@ -1198,6 +1205,25 @@ Class MRIntWeaps_Chaingun: Chaingun Replaces Chaingun
 				A_OverlayOffset(Hand, 10, 15, WOF_ADD);
 				A_OverlayRotate(Hand, -8, WOF_ADD);
 			}
+			Stop;
+			
+		ManualRotateAnim:
+			TNT1 A 1 A_OverlayOffset(Lay1, -CRandom(2, 4), CRandom(3, 4), WOF_ADD);
+			TNT1 A 1 A_OverlayOffset(Lay1, -CFRandom(.5, 1), CFRandom(.5, 1.5), WOF_ADD);
+			Goto ManualRotateRecover;
+		ManualRotateAnimA:
+			TNT1 A 1 A_OverlayOffset(Lay1, -CRandom(3, 4), CRandom(2, 3), WOF_ADD);
+			TNT1 A 1 A_OverlayOffset(Lay1, -CFRandom(.5, 1.5), CFRandom(.5, 1), WOF_ADD);
+			Goto ManualRotateRecover;
+		ManualRotateAnimB:
+			TNT1 A 1 A_OverlayOffset(Lay1, -CRandom(3, 4), CRandom(.5, 1), WOF_ADD);
+			TNT1 A 1 A_OverlayOffset(Lay1, -CFRandom(.5, 1.5), CFRandom(0, .25), WOF_ADD);
+			Goto ManualRotateRecover;
+		ManualRotateRecover:
+			TNT1 AA 1 A_OverlayMoveTo(Lay1, 0, 0, .99);
+			TNT1 A 1 A_OverlayMoveTo(Lay1, 0, 0, .95);
+			TNT1 A 1 A_OverlayMoveTo(Lay1, 0, 0, .9);
+			TNT1 AAAAAAAAAAAAAAAAA 1 A_OverlayMoveTo(Lay1, 0, 0, .8);
 			Stop;
 		
 		GunShowingHand:
