@@ -1381,6 +1381,7 @@ Class MRIntWeaps_Fist: Fist Replaces Fist
 			Wait;
 		Fire://4, 4 Punch, 5, 4, 5 Refire
 			TNT1 A 0 {
+				if(Player.FindPSprite(MainLay) && InStateSequence(Player.FindPSprite(MainLay).CurState, invoker.FindState("InfightActor")))A_ClearOverlays(MainLay, MainLay);
 				A_ClearOverlays(MainLay+1, MainLay+10);
 				Bool NoHand = !Player.FindPSprite(SecndLay) || !Player.FindPSprite(SecndLay).CurState;
 				if(!NoHand && Player.FindPSprite(SecndLay).Frame != 0){
