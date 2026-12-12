@@ -1,4 +1,4 @@
-Class MRIntWeaps_BFG9000: BFG9000 Replaces BFG9000
+Class MRIntWeaps_BFG9000: BFG9000
 {
 	Default{
 		Weapon.SlotNumber 7;
@@ -68,7 +68,7 @@ Class MRIntWeaps_BFG9000: BFG9000 Replaces BFG9000
 	
 	Vector2 LEDs[6], LEdsScale[6];
 	int SwitchState;
-	
+		
 	Bool Reload;
 	Override Void PostBeginPlay()
 	{

@@ -1,4 +1,4 @@
-class MRIntWeaps_RocketLauncher : RocketLauncher Replaces RocketLauncher
+class MRIntWeaps_RocketLauncher : RocketLauncher
 {
 	Default
 	{
@@ -65,7 +65,7 @@ class MRIntWeaps_RocketLauncher : RocketLauncher Replaces RocketLauncher
 		
 		Player.GetPSprite(OverlayId()).Translation = Feest.GlovesTrans;
 	}
-	
+		
 	Bool Reload;
 	Override Void PostBeginPlay()
 	{

@@ -17,13 +17,21 @@ Class MRIntWeaps_Handler: EventHandler
 		
 	Override Void CheckReplacement(ReplaceEvent e)
 	{
-		if(!MRIntW_ReplaceWeapon)Return;
-		
-		if(!(e.Replacee is 'DoomWeapon'))Return;
+		if(!(e.Replacee is 'Weapon'))Return;
 		
 		String ActName = e.Replacee.GetClassName();
 		
-		if(StaticHandler && StaticHandler.IsLoR){
+		if(ActName.IndexOf("ID24")>-1 && !MRIntW_LORWeaps){//Don't spawn LoR weapons if disabled
+			e.Replacement = "MRIntWeaps_NullActor";
+			Return;
+		}
+		
+		if(!MRIntW_ReplaceWeapon){//Don't spawn interpolated weapons if disabled
+			if(ActName.IndexOf("MRIntWeaps_")>-1)e.Replacement = "MRIntWeaps_NullActor";
+			Return;
+		}
+		
+		if(StaticHandler && StaticHandler.IsLoR){//Replace plasma and BFG with LoR weapons if playing it
 			if(ActName == "PlasmaRifle"){
 				e.Replacement = "MRIntWeaps_ID24Incinerator";
 				Return;
@@ -34,11 +42,9 @@ Class MRIntWeaps_Handler: EventHandler
 			}
 		}
 		
-		if(!((Class<Weapon>)("MRIntWeaps_"..ActName)))Return;
+		if(!((Class<Weapon>)("MRIntWeaps_"..ActName)))Return;//Skip if weapon doesn't have interpolated variant
 		
-		if(ActName.IndexOf("ID24")>-1 && !MRIntW_LORWeaps)Return;
-		
-		e.Replacement = "MRIntWeaps_"..ActName;
+		e.Replacement = "MRIntWeaps_"..ActName;//Spawn interpolated weapon variant
 	}
 	
 	Void GiveWeapons(Actor Plr)//Replace player's vanilla weapons with the mods'
@@ -723,6 +729,14 @@ Class MRIntWeaps_DifVersionMessage: Thinker
 				Destroy();
 				Break;
 		}
+	}
+}
+
+Class MRIntWeaps_NullActor: Actor
+{
+	Override Void BeginPlay()
+	{
+		Destroy();
 	}
 }
 

@@ -1,4 +1,4 @@
-Class MRIntWeaps_Fist: Fist Replaces Fist
+Class MRIntWeaps_Fist: Fist// Replaces Fist
 {
 	Default{
 		Inventory.Icon "FISTA0";
@@ -102,7 +102,7 @@ Class MRIntWeaps_Fist: Fist Replaces Fist
 		}
 		if(!(invoker.SwitchAnim&SelRR||invoker.SwitchAnim&SelRL) && CRandom(0, 4)>0)invoker.SwitchAnim|=SelGrow;
 	}
-	
+		
 	States{
 		SecndHandRaiseVanilla://Vanilla select animation
 			PUN1 A 1 {

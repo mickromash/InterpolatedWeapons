@@ -1,4 +1,4 @@
-Class MRIntWeaps_Chainsaw: Chainsaw Replaces Chainsaw
+Class MRIntWeaps_Chainsaw: Chainsaw
 {
 	Default{
 		Weapon.SlotNumber 1;
@@ -120,6 +120,13 @@ Class MRIntWeaps_Chainsaw: Chainsaw Replaces Chainsaw
 	
 	int SwitchState;//Used to smooth select to deselect transition
 	Float StartingHand, IdlePower;
+	
+	Override Void PostBeginPlay()
+	{
+		MarkPrecacheSounds();
+		PushBloodFrames();
+		Super.PostBeginPlay();
+	}
 	
 	States{
 		BloodAdder:

@@ -7,10 +7,8 @@ Extend Class MRIntWeaps_Chainsaw
 	TranslationId BldTrans[40];
 	Array<int> BldFrames, BldFrames2, BldFrames3;
 	
-	Override Void PostBeginPlay()
+	Void PushBloodFrames()
 	{
-		Super.PostBeginPlay();
-		
 		For(int i=0;i<18;i++){
 			BldFrames.Push(i);
 		}
