@@ -1,4 +1,4 @@
-Class MRIntWeaps_Shotgun: Shotgun Replaces Shotgun
+Class MRIntWeaps_Shotgun: Shotgun
 {
 	Default{
 		Weapon.SlotNumber 3;
@@ -115,7 +115,7 @@ Class MRIntWeaps_Shotgun: Shotgun Replaces Shotgun
 				Break;
 		}
 	}
-	
+		
 	Override Void PostBeginPlay()
 	{
 		Super.PostBeginPlay();

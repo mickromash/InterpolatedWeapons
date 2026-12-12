@@ -1,4 +1,4 @@
-Class MRIntWeaps_Chaingun: Chaingun Replaces Chaingun
+Class MRIntWeaps_Chaingun: Chaingun
 {
 	Default{
 		Weapon.SlotNumber 4;
@@ -129,7 +129,7 @@ Class MRIntWeaps_Chaingun: Chaingun Replaces Chaingun
 		
 		DontSpin = DontStop = false;
 	}
-	
+		
 	Override Void PostBeginPlay()
 	{
 		Super.PostBeginPlay();
@@ -1216,7 +1216,7 @@ Class MRIntWeaps_Chaingun: Chaingun Replaces Chaingun
 			TNT1 A 1 A_OverlayOffset(Lay1, -CFRandom(.5, 1.5), CFRandom(.5, 1), WOF_ADD);
 			Goto ManualRotateRecover;
 		ManualRotateAnimB:
-			TNT1 A 1 A_OverlayOffset(Lay1, -CRandom(3, 4), CRandom(.5, 1), WOF_ADD);
+			TNT1 A 1 A_OverlayOffset(Lay1, -CRandom(3, 4), CFRandom(.5, 1), WOF_ADD);
 			TNT1 A 1 A_OverlayOffset(Lay1, -CFRandom(.5, 1.5), CFRandom(0, .25), WOF_ADD);
 			Goto ManualRotateRecover;
 		ManualRotateRecover:

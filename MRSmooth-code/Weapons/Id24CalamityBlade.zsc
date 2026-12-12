@@ -42,7 +42,7 @@ class MRIntWeaps_ID24CalamityBlade : ID24CalamityBlade // Heatwave Generator
 			Owner.A_SetPitch(Owner.Pitch+Recover*Owner.GetCVar("MRIntW_RecoilAmount"));
 		}
 	}
-	
+		
 	Override Void PostBeginPlay()
 	{
 		if(Wads.CheckNumForName("HETFA0", wads.ns_sprites)<0){Destroy();Return;}

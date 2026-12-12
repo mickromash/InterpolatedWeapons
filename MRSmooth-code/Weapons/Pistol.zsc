@@ -1,4 +1,4 @@
-Class MRIntWeaps_Pistol: Pistol Replaces Pistol
+Class MRIntWeaps_Pistol: Pistol// Replaces Pistol
 {
 	Default{
 		Weapon.SlotNumber 2;

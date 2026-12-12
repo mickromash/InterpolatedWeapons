@@ -1,4 +1,4 @@
-Class MRIntWeaps_SuperShotgun: SuperShotgun Replaces SuperShotgun
+Class MRIntWeaps_SuperShotgun: SuperShotgun
 {
 	Default{
 		Weapon.SlotNumber 3;
@@ -168,7 +168,7 @@ Class MRIntWeaps_SuperShotgun: SuperShotgun Replaces SuperShotgun
 				Break;
 		}
 	}
-	
+		
 	Override Void PostBeginPlay()
 	{
 		Super.PostBeginPlay();

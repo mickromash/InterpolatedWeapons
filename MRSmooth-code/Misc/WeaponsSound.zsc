@@ -12,6 +12,12 @@ Extend Class MRIntWeaps_Fist
 		MarkSound(SndFist);
 	}
 	
+	Override Void BeginPlay()
+	{
+		MarkPrecacheSounds();
+		Super.BeginPlay();
+	}
+	
 	Void SetupSounds()
 	{
 		SndSwing = "MRIntW/FistSwing";
@@ -31,13 +37,7 @@ Extend Class MRIntWeaps_Fist
 		SndFist = "MRIntW/FistPunchWall";
 		SndPunch = "MRIntW/FistPuch";
 	}
-	
-	Override Void BeginPlay()
-	{
-		Super.BeginPlay();
-		MarkPrecacheSounds();
-	}
-	
+		
 	action void A_Punch()
 	{
 		FTranslatedLineTarget t;
@@ -101,13 +101,7 @@ Extend Class MRIntWeaps_Chainsaw
 		SndFull = "MRIntW/SawFull";
 		SndHit = "MRIntW/SawHit";
 	}
-	
-	Override Void BeginPlay()
-	{
-		Super.BeginPlay();
-		MarkPrecacheSounds();
-	}
-	
+		
 	//Making sound pitch affected by i_timescale
 	
 	action void A_WeaponReady(int flags = 0)

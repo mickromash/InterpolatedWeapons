@@ -38,7 +38,7 @@ Class MRIntWeaps_ID24Incinerator: ID24Incinerator
 			if(LEDs<1)LEDs += Min(1-LEDs, .25);
 		}
 	}
-	
+		
 	Override Void PostBeginPlay()
 	{
 		if(Wads.CheckNumForName("FLMGA0", wads.ns_sprites)<0){Destroy();Return;}
