@@ -54,7 +54,7 @@ Class MRIntWeaps_Chaingun: Chaingun
 	
 	MRIntWeaps_Fist Handler;
 	int BobState, IdleDelay, LastRot;
-	Float Rotation, OldRotation, Speed, InterVol, InterPitch, MaxSpeedM, GunFrame, HandPos, MiscFloat, SpinVolume;
+	Float Rotation, OldRotation, Speed, InterVol, InterPitch, MaxSpeedM, StopTime, GunFrame, HandPos, MiscFloat, SpinVolume;
 	Bool ConterClock, DontStop, DontSpin, InterpolateBarrels, ManualHand;
 	Double ShotPower;
 	
@@ -89,6 +89,12 @@ Class MRIntWeaps_Chaingun: Chaingun
 		
 			if(Owner.Player.WeaponState&WF_WEAPONREADY){
 				if(Owner.Player.Cmd.Buttons&BT_ALTATTACK && !DontSpin){//Rotating barrels (Alt fire)
+				
+					if(!(Owner.Player.OldButtons&BT_ALTATTACK)){
+						MaxSpeedM = Max(.01, Owner.GetCVar("MRIntW_ChaingunSpeed"));
+						StopTime = Owner.GetCVar("MRIntW_ChaingunStopTime");
+					}
+					
 					if(abs(Speed)<10)Speed--;
 					
 					For(int i=Muzzle0;i<=Muzzle5;i++){
@@ -113,7 +119,7 @@ Class MRIntWeaps_Chaingun: Chaingun
 			if(abs(Speed)>0){
 				//Console.printf("Speed: "..Speed);
 				//Speed = Clamp(Speed, -40, 40);
-				if(!(Owner.Player.FindPSprite(PSP_WEAPON) && InStateSequence(Owner.Player.FindPSprite(PSP_WEAPON).CurState, FindState("Fire"))) && !DontStop && HandPos>.3)Speed *= 1-Owner.GetCVar("MRIntW_ChaingunStopTime");
+				if(!(Owner.Player.FindPSprite(PSP_WEAPON) && InStateSequence(Owner.Player.FindPSprite(PSP_WEAPON).CurState, FindState("Fire"))) && !DontStop && HandPos>.3)Speed *= 1-StopTime;
 				Rotation += ConterClock?-Speed:Speed;
 				
 				GunFrame += Speed*.03;
@@ -248,7 +254,10 @@ Class MRIntWeaps_Chaingun: Chaingun
 			//A_OverlayRenderStyle(Lay, STYLE_None);
 		}
 		
+		Player.GetPSprite(Lay).Translation = 0;
+		
 		if(!Anim)Return;
+		
 		Double Frame = (Cos(CurRotation)*30+2+30);
 		Frame /= 10;
 		Player.GetPSprite(Lay).Frame = Frame;
@@ -257,7 +266,6 @@ Class MRIntWeaps_Chaingun: Chaingun
 			int Trans = Clamp((Player.GetPSprite(Lay).Y-15-Player.GetPSprite(Lay1).Y)*.6, 0, 6);
 			A_OverlayTranslation(Lay, "MrChGnBarShad"..Trans);
 		}
-		else Player.GetPSprite(Lay).Translation = 0;
 	}
 	
 	Action Void A_BarrelOverPos(int Num=0, int Lay=BarrelOver0, bool Anim=true)
@@ -393,7 +401,7 @@ Class MRIntWeaps_Chaingun: Chaingun
 			CH1G # 1;
 			CH1G # 0 {
 				invoker.ConterClock = GetCVar("MRIntW_ChaingunCounterClock");
-				if(!invoker.Reload && MRIntW_SwitchAnims>1 && CRandom(0, 1)>0)invoker.Speed = 205.6*GetCVar("MRIntW_ChaingunStopTime");
+				if(!invoker.Reload && MRIntW_SwitchAnims>1 && CRandom(0, 1)>0)invoker.Speed = 205.6*invoker.StopTime;
 			}
 			CH1G ########## 1 {
 				Vector2 Offset = (-Player.GetPSprite(Lay1).X*1.3+Player.GetPSprite(PSP_WEAPON).X, -Player.GetPSprite(Lay1).Y+24);
@@ -409,7 +417,7 @@ Class MRIntWeaps_Chaingun: Chaingun
 			
 			CH1G ### 1 {
 				 if(invoker.Reload && invoker.SwitchState==2){
-					invoker.Speed = 70*GetCVar("MRIntW_ChaingunStopTime");
+					invoker.Speed = 70*invoker.StopTime;
 					invoker.Reload = false;
 				}
 				
@@ -435,7 +443,7 @@ Class MRIntWeaps_Chaingun: Chaingun
 				}
 				invoker.SwitchState = -1;
 			}
-			#### # 0 {if(MRIntW_SwitchAnims>1 && CRandom(0, 100)<2)invoker.Speed += CRandom(1, 7)*5*GetCVar("MRIntW_ChaingunStopTime");}
+			#### # 0 {if(MRIntW_SwitchAnims>1 && CRandom(0, 100)<2)invoker.Speed += CRandom(1, 7)*5*invoker.StopTime;}
 		GunWait:
 			#### # 1 {if(!(Player.Cmd.Buttons&BT_ATTACK) && !Player.FindPSprite(AnimLay))A_IdleAnimation(Lay1);}
 			#### # 0 {
@@ -477,7 +485,7 @@ Class MRIntWeaps_Chaingun: Chaingun
 				
 				Bool Clock = (invoker.ConterClock?(Sped<0):(Sped>=0));
 				
-				Float StopPower = GetCVar("MRIntW_ChaingunStopTime");
+				Float StopPower = invoker.StopTime;
 				
 				Double CurDiff = Rot+30;
 				if(abs(CurDiff)>360)Rot %= 360;
@@ -624,6 +632,8 @@ Class MRIntWeaps_Chaingun: Chaingun
 					}
 				}
 				invoker.MaxSpeedM = Max(.01, GetCVar("MRIntW_ChaingunSpeed"));
+				invoker.StopTime = GetCVar("MRIntW_ChaingunStopTime");
+				
 				if(invoker.Speed<MaxSpeed*invoker.MaxSpeedM)invoker.Speed+=8*invoker.MaxSpeedM;
 				invoker.Speed = Min(MaxSpeed*invoker.MaxSpeedM, invoker.Speed);
 				
@@ -875,7 +885,7 @@ Class MRIntWeaps_Chaingun: Chaingun
 				invoker.HandPos += .4;
 				A_OverlayOffset(Hand, -3, 8, WOF_ADD);
 				A_OverlayScale(Hand, .005, .005, WOF_ADD);
-				invoker.Speed -= (invoker.ConterClock?-CRandom(40, 60):CRandom(40, 60))*GetCVar("MRIntW_ChaingunStopTime");
+				invoker.Speed -= (invoker.ConterClock?-CRandom(40, 60):CRandom(40, 60))*invoker.StopTime;
 				invoker.DontStop = true;
 				A_OverlayFlags(Hand, PSPF_INTERPOLATE, (invoker.Handler && invoker.Handler.Interpolate && !Player.GetPSprite(Hand).FirstTic));
 			}
@@ -989,6 +999,7 @@ Class MRIntWeaps_Chaingun: Chaingun
 				A_OverlayOffset(Hand, -30, 20, WOF_ADD);
 				A_OverlayRotate(Hand, 20, WOF_ADD);
 				invoker.Speed -= (invoker.ConterClock?-10:10);
+				invoker.StopTime = Min(.05, invoker.StopTime);
 				
 				if(MRIntW_ScreenShake>1){
 					Double Amnt = MRIntW_ScreenShakeAmount;
@@ -1066,6 +1077,7 @@ Class MRIntWeaps_Chaingun: Chaingun
 				if(!(Player.FindPSprite(AnimLay) && InStateSequence(Player.FindPSprite(AnimLay).CurState, invoker.FindState("GunFire"))))A_Overlay(AnimLay, "ManualRotateAnim");
 			}
 			#### # 1 {
+				invoker.StopTime = Min(.05, invoker.StopTime);
 				invoker.Speed -= (invoker.ConterClock?-30:30)*CFRandom(1, 3);
 				invoker.Speed = Clamp(invoker.Speed, -40, 40);
 				A_OverlayOffset(Hand, -10, 40, WOF_ADD);
@@ -1105,6 +1117,7 @@ Class MRIntWeaps_Chaingun: Chaingun
 				}
 			}
 			#### D 1 {
+				invoker.StopTime = Min(.05, invoker.StopTime);
 				invoker.Speed -= (invoker.ConterClock?-30:30)*CFRandom(1, 3);
 				invoker.Speed = Clamp(invoker.Speed, -40, 40);
 				A_OverlayOffset(Hand, -50, 30, WOF_ADD);
@@ -1146,6 +1159,7 @@ Class MRIntWeaps_Chaingun: Chaingun
 				}
 			}
 			#### D 1 {
+				invoker.StopTime = Min(.05, invoker.StopTime);
 				invoker.Speed -= (invoker.ConterClock?-30:30)*CFRandom(1, 3);
 				invoker.Speed = Clamp(invoker.Speed, -40, 40);
 				A_OverlayOffset(Hand, -50, 5, WOF_ADD);
@@ -1314,6 +1328,7 @@ Class MRIntWeaps_Chaingun: Chaingun
 				A_StartSound(invoker.SndSelect, CHAN_AUTO, volume:CFRandom(.7, 1), pitch:CFRandom(.7, 1)*i_timescale);
 				
 				invoker.MaxSpeedM = Max(.01, GetCVar("MRIntW_ChaingunSpeed"));
+				invoker.StopTime = GetCVar("MRIntW_ChaingunStopTime");
 				
 				if(CVar.FindCVar("MRIntW_SoundAddon") && CVar.FindCVar("MRIntW_ChaingunVolume")){
 					invoker.SpinVolume = CVar.FindCVar("MRIntW_ChaingunVolume").GetFloat();
