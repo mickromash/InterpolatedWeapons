@@ -32,7 +32,7 @@ OptionMenu "MRIntWeaps_Menu"
 	Title "$MRIntWeaps_Menu"
 	StaticText ""
 	//Server
-	Option "$MRIntW_ReplaceWeapon", "MRIntW_ReplaceWeapon", "YesNo"
+	MRIntWeaps_ReplaceOption "$MRIntW_ReplaceWeapon", "MRIntW_ReplaceWeapon", "YesNo"
 	StaticText ""
 	Option "$MRIntW_Lighting", "MRIntW_Lighting", "YesNo"
 	Option "$MRIntW_BetterAlert", "MRIntW_BetterAlert", "YesNo"

@@ -16,21 +16,23 @@ Class MRIntWeaps_Handler: EventHandler
 	MRIntWeaps_WeaponChecker WeaponChecker[MAXPLAYERS];
 	
 	Array<Actor> PlaneDecals;
-		
+	
 	Override Void CheckReplacement(ReplaceEvent e)
 	{
 		if(!(e.Replacee is 'Weapon'))Return;
 		
 		String ActName = e.Replacee.GetClassName();
 		
-		if(ActName.IndexOf("ID24")>-1 && !MRIntW_LORWeaps){//Don't spawn LoR weapons if disabled
-			e.Replacement = "MRIntWeaps_NullActor";
-			Return;
-		}
-		
-		if(!MRIntW_ReplaceWeapon){//Don't spawn interpolated weapons if disabled
-			if(ActName.IndexOf("MRIntWeaps_")>-1)e.Replacement = "MRIntWeaps_NullActor";
-			Return;
+		if(Level.Time>0){
+			if(ActName.IndexOf("ID24")>-1 && !MRIntW_LORWeaps){//Don't spawn LoR weapons if disabled
+				e.Replacement = "MRIntWeaps_NullActor";
+				Return;
+			}
+			
+			if(!MRIntW_ReplaceWeapon){//Don't spawn interpolated weapons if disabled
+				if(ActName.IndexOf("MRIntWeaps_")>-1)e.Replacement = "MRIntWeaps_NullActor";
+				Return;
+			}
 		}
 		
 		if(StaticHandler && StaticHandler.IsLoR){//Replace plasma and BFG with LoR weapons if playing it
@@ -52,7 +54,7 @@ Class MRIntWeaps_Handler: EventHandler
 	Void GiveWeapons(Actor Plr)//Replace player's vanilla weapons with the mods'
 	{
 		if(!Plr)Return;
-				
+						
 		if(!WeaponChecker[Plr.PlayerNumber()]){
 			WeaponChecker[Plr.PlayerNumber()] = New('MRIntWeaps_WeaponChecker');
 			WeaponChecker[Plr.PlayerNumber()].Master = Plr;
@@ -90,6 +92,7 @@ Class MRIntWeaps_Handler: EventHandler
 					Amo = GetDefaultByType((Class<Weapon>)(Weapons[i])).AmmoType1;
 					CurAmmo = Plr.CountInv(Amo);
 				}
+				
 				Plr.GiveInventory("MRIntWeaps_"..Weapons[i], 1);
 				if(Amo){
 					Plr.SetInventory(Amo, CurAmmo, true);
@@ -110,7 +113,22 @@ Class MRIntWeaps_Handler: EventHandler
 	{
 		if(!Plr)Return;
 		
-		if(WeaponChecker[Plr.PlayerNumber()] && !Temp)WeaponChecker[Plr.PlayerNumber()].Destroy();
+		if(!Temp){
+			if(WeaponChecker[Plr.PlayerNumber()])WeaponChecker[Plr.PlayerNumber()].Destroy();
+		}
+		else {
+			if(MRIntW_ReplaceWeapon){
+				if(!WeaponChecker[Plr.PlayerNumber()]){
+					GiveWeapons(Plr);
+					ReplaceWeapons();
+					Return;
+				}
+			}
+			else {
+				if(WeaponChecker[Plr.PlayerNumber()])WeaponChecker[Plr.PlayerNumber()].Destroy();
+				RemoveWeapons();
+			}
+		}
 		
 		String Select;
 		if(Plr.Player.ReadyWeapon)Select = Plr.Player.ReadyWeapon.GetClassName();

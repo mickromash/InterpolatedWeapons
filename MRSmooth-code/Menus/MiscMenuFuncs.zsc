@@ -95,6 +95,16 @@ Class OptionMenuItemMRIntWeaps_Option: OptionMenuItemOption
 	String IniLabel;
 }
 
+Class OptionMenuItemMRIntWeaps_ReplaceOption: OptionMenuItemOption
+{
+	override void SetSelection(int Selection)
+	{
+		Super.SetSelection(Selection);
+		
+		EventHandler.SendNetworkEvent("MRIntWeaps_Give", 1);
+	}
+}
+
 Extend Class MRIntWeaps_MainMenu
 {
 	override bool MenuEvent (int mkey, bool fromcontroller)
