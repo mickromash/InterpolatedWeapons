@@ -100,7 +100,7 @@ Class MRIntWeaps_Pistol: Pistol// Replaces Pistol
 				}
 			}
 			else {//If second hand is off screen
-				if((SHandState==1 || ForceHand) && !Owner.Player.FindPSprite(SHand) && Owner.Player.GetPSprite(Lay1).bAddWeapon && 
+				if((SHandState==1 || ForceHand) && !Owner.Player.FindPSprite(SHand) && !Owner.Player.FindPSprite(CtchHand) && Owner.Player.GetPSprite(Lay1).bAddWeapon && 
 				!InStateSequence(Owner.Player.GetPSprite(Lay1).CurState, FindState("GunCoolIdle"))){
 					Owner.Player.SetPsprite(SHand, FindState("SecondHandStart"));
 					HandTime = 35*20;
