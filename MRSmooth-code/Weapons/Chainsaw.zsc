@@ -983,6 +983,12 @@ Class MRIntWeaps_Chainsaw: Chainsaw
 			#### # 0 A_OverlayRotate(Lay1, 0, WOF_INTERPOLATE);
 			Goto SawReady;
 		
+		SawLowerIdle:
+			#### # 1 {
+				A_OverlayOffset(Lay1, -3, 6, WOF_ADD);
+			}
+			Wait;
+		
 		//Default states
 		
 		Select:
@@ -1000,10 +1006,15 @@ Class MRIntWeaps_Chainsaw: Chainsaw
 		Deselect:
 			TNT1 A 0 {
 				if(Health<1){A_Overlay(Lay1, "GunDie");Return;}
-				if(MRIntW_SwitchAnims){
-					Player.SetPsprite(Lay1, invoker.FindState("SawLower"));
+				if(Player.FindPSprite(Lay1) && InStateSequence(Player.FindPSprite(Lay1).CurState, invoker.FindState("SawIdle"))){
+					Player.SetPsprite(Lay1, invoker.FindState("SawLowerIdle"));
 				}
-				else A_Overlay(Lay1, "SawLowerVanilla");
+				else {
+					if(MRIntW_SwitchAnims){
+						Player.SetPsprite(Lay1, invoker.FindState("SawLower"));
+					}
+					else A_Overlay(Lay1, "SawLowerVanilla");
+				}
 				
 				if(MRIntW_DisplayVanilla)Player.GetPSprite(PSP_WEAPON).Sprite = GetSpriteIndex("SAWGA0");
 			}
