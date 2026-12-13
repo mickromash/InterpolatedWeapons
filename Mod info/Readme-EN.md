@@ -96,7 +96,7 @@ faster pistol firing, quick switching and berserk fists kickback.
 | Gloves color | [user] MRIntW_GlovesColor | Classic | Player's gloves color on weapon sprites |
 | Custom color shades | [user] MRIntW_GlovesColorShade | 2 2 2 | If gloves color is set to "Custom", gloves will be colored with gradient of MRIntW_GlovesColorShade and MRIntW_GlovesColorLight. I recommend you to set MRIntW_GlovesColorShade to the darkest value possible |
 | Custom color lights | [user] MRIntW_GlovesColorLight | EF EF EF | Gloves hue mostly depends on this one |
-| Pickup and reload animations | [nosave] MRIntW_ReloadAnims | Reload only | Если на оружии кончаются патроны, или при первом его подборе, будет проигрываться альтернативная анимация выбора |
+| Pickup and reload animations | [nosave] MRIntW_ReloadAnims | Reload only | If you pickup the weapon for the first time or it runs out of ammo, the special reloading animation will be played instead of select animation |
 | Disable muzzle flashes | [nosave] MRIntW_NoMuzzleFlash | No | Disables muzzle flashes for weapons like in Doom Retro source port |
 | Muzzle flash flare | [nosave] MRIntW_FlashFlare | No | Bloom-like effect around muzzle flashes |
 | Randomize customization | [user] MRIntW_RandomStart | No | On the start of the level for player and weapon customization will be used random values, instead of ones set in the settings. This won't changed values set in the settings. |
