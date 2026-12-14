@@ -78,7 +78,7 @@ Class MRIntWeaps_Handler: EventHandler
 				For(int i=0;i<Weaps;i++){
 					if(CurItem is Weapons[i])GotWeapon[i] = true;
 				}
-				Plr.RemoveInventory(CurItem);
+				CurItem.Destroy();
 			}
 		}
 		
@@ -119,8 +119,8 @@ Class MRIntWeaps_Handler: EventHandler
 		else {
 			if(MRIntW_ReplaceWeapon){
 				if(!WeaponChecker[Plr.PlayerNumber()]){
-					GiveWeapons(Plr);
 					ReplaceWeapons();
+					GiveWeapons(Plr);
 					Return;
 				}
 			}
@@ -167,14 +167,14 @@ Class MRIntWeaps_Handler: EventHandler
 			Item = Item.Inv;
 			if(Weapon(CurItem)){
 				String Naym = CurItem.GetClassName();
-				if(Naym.IndexOf("MRIntWeaps_")<0)Plr.RemoveInventory(CurItem);
+				if(Naym.IndexOf("MRIntWeaps_")<0)CurItem.Destroy();
 			}
 		}
 	}
 	
 	Void RemoveWeapons()//Replace mods weapons on the level with vanilla ones
 	{
-		Let iter = ThinkerIterator.Create("DoomWeapon");
+		Let iter = ThinkerIterator.Create("Weapon");
 		Inventory Weap;
 		
 		int Akhtung;
@@ -203,7 +203,7 @@ Class MRIntWeaps_Handler: EventHandler
 	
 	Void ReplaceWeapons()
 	{
-		Let iter = ThinkerIterator.Create("DoomWeapon");
+		Let iter = ThinkerIterator.Create("Weapon");
 		Inventory Weap;
 		
 		int Akhtung;
