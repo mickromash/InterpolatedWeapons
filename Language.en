@@ -216,6 +216,7 @@ MRIntW_ChaingunCounterClock = "Counterclockwise rotation";
 
 MRIntW_RocketSmoke = "Muzzle smoke";
 
+MRIntW_PlasmaVanillaFire = "Vanilla-like muzzle movement";
 MRIntW_PlasmaParticles = "Firing particles";
 MRIntW_PlasmaParticles0 = "None";
 MRIntW_PlasmaParticles1 = "Only muzzle flare";

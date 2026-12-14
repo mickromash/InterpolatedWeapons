@@ -13,7 +13,7 @@ Class MRIntWeaps_PlasmaRifle: PlasmaRifle
 	Const LayHand2 = -2;
 	
 	MRIntWeaps_Fist Handler;
-	int BobState, Idle, animation, InterpolateMuzzle, CountLights;
+	int BobState, Idle, animation, InterpolateMuzzle, MuzzleFixed, CountLights;
 	Double Muzzle,//Muzzle position
 			BodyScal,//Rifle body sqiush during firing
 			IdleDur;
@@ -402,7 +402,22 @@ Class MRIntWeaps_PlasmaRifle: PlasmaRifle
 					A_OverlayRotate(Lay1, 0);
 					A_OverlayFlags(Lay2, PSPF_INTERPOLATE, false);
 				}
+				
+				if(!(Player.OldButtons&BT_ATTACK)){
+					if(!MRIntW_PlasmaVanillaFire)invoker.MuzzleFixed = -1;
+					else invoker.MuzzleFixed = 0;
+				}
+				
 				invoker.Muzzle = -1.5;
+				
+				if(invoker.MuzzleFixed>-1 && i_timescale>.5){
+					if(CRandom(0, 5)==0)invoker.MuzzleFixed = CRandom(0, 2);
+					
+					else if(invoker.MuzzleFixed>1)invoker.Muzzle = .7;
+					else invoker.Muzzle = -.5;
+				}
+				else invoker.MuzzleFixed = Min(0, invoker.MuzzleFixed);
+				
 				invoker.InterpolateMuzzle = false;
 				invoker.FloatSpeed = 2;
 				A_OverlayRotate(Lay2, 0);
@@ -426,7 +441,7 @@ Class MRIntWeaps_PlasmaRifle: PlasmaRifle
 				A_OverlayScale(Lay1, Scal+invoker.BodyScal, Scal, WOF_INTERPOLATE);
 				
 
-				invoker.Muzzle += .8;
+				if(invoker.MuzzleFixed<1)invoker.Muzzle += .8;
 				if(Player.GetPSprite(Lay1).Frame<1)Player.GetPSprite(Lay1).Frame = 1;
 				else if(Player.GetPSprite(Lay1).Frame<7)Player.GetPSprite(Lay1).Frame++;
 				else Player.GetPSprite(Lay1).Frame = 1;
