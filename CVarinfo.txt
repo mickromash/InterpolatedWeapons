@@ -108,6 +108,7 @@ nosave int MRIntW_ChaingunMaxSmokes = 3;//Maximum smoking barrels
 //Rocket Launcher
 nosave float MRIntW_RocketSmoke = 1;//Smoke from muzzle
 //Plasmagun
+nosave bool MRIntW_PlasmaVanillaFire = false;
 nosave int MRIntW_PlasmaParticles = 1;//0 - None, 1 - Flare only, 2 - Flare and particles
 nosave bool MRIntW_PlasmaLight = true;//Dynamic lighting from projectiles
 nosave bool MRIntW_PlasmaSkipLight = false;//Disable dynamic lights for every second projectile
@@ -171,4 +172,4 @@ nosave float MRIntW_LastFPS = 1;
 
 nosave noarchive bool MRIntW_DisplayVanilla = false;//Display vanilla sprites alongside new animations
 nosave noarchive bool MRIntW_Debug = false;
-server noarchive int MRIntW_Version = 912260;//DDMMYYI
+server noarchive int MRIntW_Version = 1412260;//DDMMYYI

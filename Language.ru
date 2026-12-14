@@ -217,6 +217,7 @@ MRIntW_ChaingunCounterClock = "Вращать стволы против часо
 
 MRIntW_RocketSmoke = "Дым из дула";
 
+MRIntW_PlasmaVanillaFire = "Движения стволка ближе к оригинальному DOOM";
 MRIntW_PlasmaParticles = "Частицы при стрельбе";
 MRIntW_PlasmaParticles0 = "Нет";
 MRIntW_PlasmaParticles1 = "Только свечение";
