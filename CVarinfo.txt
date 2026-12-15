@@ -101,7 +101,8 @@ user int MRIntW_SSGHandless = 0;//Not holding the stock during reloading
 user bool MRIntW_SSGGib = false;
 //Chaingun
 user bool MRIntW_ChaingunFixed = false;//Fixed chaingun rotation
-user bool MRIntW_ChaingunCounterClock = false;//Inver chaingub spin direction
+user bool MRIntW_ChaingunCounterClock = false;//Inver chaingun spin direction
+user bool MRIntW_ChaingunAltClock = true;
 user float MRIntW_ChaingunSpeed = 1;
 user float MRIntW_ChaingunStopTime = .3;
 nosave int MRIntW_ChaingunMaxSmokes = 3;//Maximum smoking barrels

@@ -213,6 +213,7 @@ MRIntW_ChaingunSpeed = "Rotation speed";
 MRIntW_ChaingunFixed = "Fixed barrels position";
 MRIntW_ChaingunStopTime = "Stopping power";
 MRIntW_ChaingunCounterClock = "Counterclockwise rotation";
+MRIntW_ChaingunAltClock = "AltFire spins in the opposite direction";
 
 MRIntW_RocketSmoke = "Muzzle smoke";
 
