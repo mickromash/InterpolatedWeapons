@@ -55,7 +55,7 @@ Class MRIntWeaps_Chaingun: Chaingun
 	MRIntWeaps_Fist Handler;
 	int BobState, IdleDelay, LastRot;
 	Float Rotation, OldRotation, Speed, InterVol, InterPitch, MaxSpeedM, StopTime, GunFrame, HandPos, MiscFloat, SpinVolume;
-	Bool ConterClock, DontStop, DontSpin, InterpolateBarrels, ManualHand;
+	Bool ConterClock, AltClock, DontStop, DontSpin, InterpolateBarrels, ManualHand;
 	Double ShotPower;
 	
 	Vector2 HandVector;
@@ -93,9 +93,14 @@ Class MRIntWeaps_Chaingun: Chaingun
 					if(!(Owner.Player.OldButtons&BT_ALTATTACK)){
 						MaxSpeedM = Max(.01, Owner.GetCVar("MRIntW_ChaingunSpeed"));
 						StopTime = Owner.GetCVar("MRIntW_ChaingunStopTime");
+						ConterClock = Owner.GetCVar("MRIntW_ChaingunCounterClock");
+						AltClock = Owner.GetCVar("MRIntW_ChaingunAltClock");
 					}
 					
-					if(abs(Speed)<10)Speed--;
+					if(abs(Speed)<10){
+						if(AltClock)Speed++;
+						else Speed--;
+					}
 					
 					For(int i=Muzzle0;i<=Muzzle5;i++){
 						if(Owner.Player.FindPSprite(i))Owner.Player.GetPSprite(i).bInterpolate = true;

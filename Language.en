@@ -47,6 +47,7 @@ MRIntWeaps_Uninstall = "Uninstall mod";
 MRIntWeaps_UninstallPromt = "Remove the mod so the saved game could be loaded without it?";
 MRIntWeaps_Uninstalled = "Interpolated-Weapons: \cdMod successfully unistalled.";
 
+
 MRIntWeaps_AnimMenu = "Animations settings";
 
 MRIntW_GlovesColor = "Gloves color";
@@ -213,6 +214,7 @@ MRIntW_ChaingunSpeed = "Rotation speed";
 MRIntW_ChaingunFixed = "Fixed barrels position";
 MRIntW_ChaingunStopTime = "Stopping power";
 MRIntW_ChaingunCounterClock = "Counterclockwise rotation";
+MRIntW_ChaingunAltClock = "AltFire spins in the opposite direction";
 
 MRIntW_RocketSmoke = "Muzzle smoke";
 

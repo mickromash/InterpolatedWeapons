@@ -214,6 +214,7 @@ MRIntW_ChaingunSpeed = "Скорость вращения";
 MRIntW_ChaingunFixed = "Фиксированное положение стволов";
 MRIntW_ChaingunStopTime = "Сила торможения";
 MRIntW_ChaingunCounterClock = "Вращать стволы против часовой";
+MRIntW_ChaingunAltClock = "Альт. атака врощает стволы в противоположную сторону";
 
 MRIntW_RocketSmoke = "Дым из дула";
 
