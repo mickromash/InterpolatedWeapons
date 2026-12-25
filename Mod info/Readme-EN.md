@@ -20,6 +20,7 @@ UZDoom weapon mod with interpolated weapon animations, particle effects and more
 * [Credits](#Credits)
 * [For other modders](#For-other-modders)
 * [Download mod](#ColorFF0000Give-me-the-damn-download-you-nerd)
+* [Addons](#Addons)
 ***
 
 ## What's the difference between this and other weapon mods like Smooth Doom or Beautiful Doom?
