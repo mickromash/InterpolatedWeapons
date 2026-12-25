@@ -134,7 +134,7 @@ Class MRIntWeaps_Chaingun: Chaingun
 				
 				if(Owner.Player.FindPSprite(Lay1))Owner.Player.GetPSprite(Lay1).Frame = GunFrame;
 			}
-			if(Rotation!=0 && (Rotation>360||Rotation<-360))Rotation %= 360;
+			Rotation %= 360;
 		}
 		else Speed = 0;
 		
@@ -217,29 +217,30 @@ Class MRIntWeaps_Chaingun: Chaingun
 			Player.GetPSprite(Lay1).X+Cos(CurRotation)*30-2, 
 			Player.GetPSprite(Lay1).Y+Sin(CurRotation)*20+20, 
 			(invoker.InterpolateBarrels&&!Player.GetPSprite(Lay).FirstTic)?WOF_INTERPOLATE:0);
-			
-				
+		
+		Bool Invis = GetRenderStyle()!=STYLE_Normal && Alpha<1 && GetCVar("r_drawfuzz")!=0;
+		
 		if(!DrawFuzz){
 			A_OverlayFlags(Lay, PSPF_RENDERSTYLE|PSPF_FORCESTYLE|PSPF_FORCEALPHA, true);
-			if(GetRenderStyle()!=STYLE_Normal && Alpha<1 && GetCVar("r_drawfuzz")!=0){//Not drawing overlays if got partial invisibility and fuzz mode is not set to tranlsucent
+			if(FindInventory("PowerInvisibility"))Invis = Powerup(FindInventory("PowerInvisibility"));
+			if(Invis){//Not drawing overlays if got partial invisibility and fuzz mode is not set to tranlsucent
 				if(!Reflection)A_OverlayRenderStyle(Lay, STYLE_Translucent);
+				else A_OverlayRenderStyle(Lay, STYLE_NONE);
 				A_OverlayAlpha(Lay, .001);
 			}
 			else {
 				if(Reflection){
 					A_OverlayRenderStyle(Lay, STYLE_Add);
 					int Check = CurRotation;
-					if(abs(Check)>360)Check %= 360;
-
 					if(Check<0)Check += 360;
-
+					
 					if(Check<220 || Check>335){
 						A_OverlayAlpha(Lay, .001);
 					}
 					else {
 						Double Alpha = Sin((Check-220)*1.5)*1.3;
 						Alpha *= .2;
-						A_OverlayAlpha(Lay, Alpha);
+						A_OverlayAlpha(Lay, Max(.001, Alpha));
 					}
 				}
 				else {
@@ -255,8 +256,10 @@ Class MRIntWeaps_Chaingun: Chaingun
 			int Offset = CurRotation;
 			if(Offset<0)Offset += 360;
 			
-			if(Offset>200 && Offset<340)A_OverlayAlpha(Lay, .001);
-			//A_OverlayRenderStyle(Lay, STYLE_None);
+			if(Offset>200 && Offset<340){
+				if(Invis)A_OverlayRenderStyle(Lay, STYLE_None);
+				else A_OverlayAlpha(Lay, .001);
+			}
 		}
 		
 		Player.GetPSprite(Lay).Translation = 0;
@@ -265,7 +268,10 @@ Class MRIntWeaps_Chaingun: Chaingun
 		
 		Double Frame = (Cos(CurRotation)*30+2+30);
 		Frame /= 10;
+		if(Reflection)Frame = Clamp(Frame, 1, 5);
 		Player.GetPSprite(Lay).Frame = Frame;
+		
+		if(Reflection)Return;
 		
 		if(Abs(invoker.Speed)<30 && (Player.GetPSprite(Lay).Frame<1||Player.GetPSprite(Lay).Frame>5)){
 			int Trans = Clamp((Player.GetPSprite(Lay).Y-15-Player.GetPSprite(Lay1).Y)*.6, 0, 6);
@@ -285,7 +291,7 @@ Class MRIntWeaps_Chaingun: Chaingun
 		if(Offset<0)Offset += 360;
 		
 		if(GetRenderStyle()!=STYLE_Normal && Alpha<1 && GetCVar("r_drawfuzz")!=0){//Not drawing overlays if got partial invisibility and fuzz mode is not set to tranlsucent
-			A_OverlayAlpha(Lay, .001);
+			A_OverlayRenderStyle(Lay, STYLE_None);//A_OverlayAlpha(Lay, .001);
 		}
 		else {
 			if(Offset>200 && Offset<340)A_OverlayAlpha(Lay, 1);
@@ -345,7 +351,7 @@ Class MRIntWeaps_Chaingun: Chaingun
 			CH1S A 1 A_BarrelOverPos(OverlayId()-BarrShadowOver0, BarrShadowOver0, false);
 			Wait;
 		Reflection:
-			CH2B # 1 {
+			CH2B B 1 {
 				Player.GetPSprite(OverlayId()).FirstTic = true;
 				A_BarrelPos(OverlayId()-BarrReflct0, BarrReflct0, reflection: true);
 			}
@@ -1231,8 +1237,20 @@ Class MRIntWeaps_Chaingun: Chaingun
 			TNT1 A 1 A_OverlayOffset(Lay1, -CFRandom(.5, 1), CFRandom(.5, 1.5), WOF_ADD);
 			Goto ManualRotateRecover;
 		ManualRotateAnimA:
-			TNT1 A 1 A_OverlayOffset(Lay1, -CRandom(3, 4), CRandom(2, 3), WOF_ADD);
-			TNT1 A 1 A_OverlayOffset(Lay1, -CFRandom(.5, 1.5), CFRandom(.5, 1), WOF_ADD);
+			TNT1 A 1 {
+				if(InStateSequence(Player.GetPSprite(Lay1).CurState, invoker.FindState("GunLower"))){
+					A_ClearOverlays(AnimLay, AnimLay);
+					Return;
+				}
+				A_OverlayOffset(Lay1, -CRandom(3, 4), CRandom(2, 3), WOF_ADD);
+			}
+			TNT1 A 1 {
+				if(InStateSequence(Player.GetPSprite(Lay1).CurState, invoker.FindState("GunLower"))){
+					A_ClearOverlays(AnimLay, AnimLay);
+					Return;
+				}
+				A_OverlayOffset(Lay1, -CFRandom(.5, 1.5), CFRandom(.5, 1), WOF_ADD);
+			}
 			Goto ManualRotateRecover;
 		ManualRotateAnimB:
 			TNT1 A 1 A_OverlayOffset(Lay1, -CRandom(3, 4), CFRandom(.5, 1), WOF_ADD);
@@ -1435,26 +1453,15 @@ Class MRIntWeaps_Chaingun: Chaingun
 		if(CVa%2==1){
 			Bool Bers = (GetCVar("MRIntW_BersShake")>1 && FindInventory("PowerStrength"))||(Health<20 && GetCVar("MRIntW_LowHealthShake"));
 			Float Mult = (Bers?2:1);
-			if(invoker.BobState>=0){
-				For(int i=Muzzle0;i<=Ring;i++){
-					A_OverlayOffset(i, CFRandom(-.005, .015)*Mult, CFRandom(.01, .02)*Mult, WOF_ADD);
-				}
-				if(invoker.BobState>90||Player.GetPSprite(Lay).Y>1.35){invoker.BobState = -invoker.BobState;}
-				else invoker.BobState+=Mult;
-			}
-			else {
-				For(int i=Muzzle0;i<=Ring;i++){
-					A_OverlayOffset(i, -CFRandom(-.005, .015)*Mult, -CFRandom(.01, .02)*Mult, WOF_ADD);
-				}
-				
-				if(Player.GetPSprite(Lay).Y<0){A_OverlayOffset(Lay, 0, 0, WOF_INTERPOLATE);invoker.BobState = 0;}
-				else if(!(invoker.BobState>=-1&&Player.GetPSprite(Lay).Y>0))invoker.BobState+=Mult;
-			}
+			
+			invoker.BobState++;
+			if(Bers)invoker.BobState += CRandom(2, 5);
+			if(invoker.BobState>360)invoker.BobState %= 360;
+			
+			A_OverlayMoveTo(Lay, .25*Sin(invoker.BobState), 1.5*Sin(invoker.BobState), .9);
+			
 			if(Bers && GetAge()%2==0){//Shaking hand if got berserk
-				A_OverlayOffset(Lay, CFRandom(-.25, .25), 0, WOF_INTERPOLATE|WOF_KEEPY);
-				Player.GetPSprite(Lay).Y += CFRandom(-.25, .25);
-				if(Player.GetPSprite(Lay).Y<0){Player.GetPSprite(Lay).Y = 0;invoker.BobState = 0;}
-				if(Player.GetPSprite(Lay).Y>1.35){Player.GetPSprite(Lay).Y = 1.35;invoker.BobState = -90;}
+				A_OverlayOffset(Lay, CFRandom(-.25, .25), CFRandom(-.25, .25), WOF_ADD);
 			}
 		}
 		
