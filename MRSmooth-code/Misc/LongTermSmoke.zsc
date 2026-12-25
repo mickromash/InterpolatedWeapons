@@ -42,6 +42,7 @@ Extend Class MRIntWeaps_Handler
 			
 			if(Diff.Length()>LTSmokeDist)Continue;
 			
+			LTSmokes[i].FadeStep = .01;
 			LTSmokes[i].Amount += Amount;
 			if(LTSmokes[i].Amount>25)LTSmokes[i].Amount = 25;
 			
@@ -64,7 +65,7 @@ Extend Class MRIntWeaps_Handler
 
 Class MRIntWeaps_LongTermSmoke: VisualThinker
 {
-	Double Amount;
+	Double Amount, FadeStep;
 	
 	Override Void PostBeginPlay()
 	{
@@ -81,7 +82,8 @@ Class MRIntWeaps_LongTermSmoke: VisualThinker
 		Super.Tick();
 		if(!CurSector)Return;
 				
-		Amount -= .015;
+		Amount -= FadeStep;
+		FadeStep += .00008;
 		if(Amount<=0){Destroy();Return;}
 		
 		Double Room = (CurSector.CenterCeiling()-CurSector.CenterFloor())*.7;
