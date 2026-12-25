@@ -20,6 +20,7 @@ UZDoom weapon mod with interpolated weapon animations, particle effects and more
 * [Credits](#Credits)
 * [For other modders](#For-other-modders)
 * [Download mod](#ColorFF0000Give-me-the-damn-download-you-nerd)
+* [Addons](#Addons)
 ***
 
 ## What's the difference between this and other weapon mods like Smooth Doom or Beautiful Doom?
@@ -300,6 +301,7 @@ faster pistol firing, quick switching and berserk fists kickback.
 	* SmoothBlood mod
 	* Doom Delta mod
 	* Doom Deluxe mod
+	* Led's Generic Weapon Mod
 	* Bioshock
 	* Bioshock Infinite
 	* Doom 2016
@@ -345,3 +347,12 @@ No AI was used for any assets of the mod too.
 ## $\color{#FF0000}{Give\ me\ the\ damn\ download\ you\ nerd}$
 
 [Here's your download](https://github.com/mickromash/InterpolatedWeapons/releases)
+
+## Addons
+
+* SFX Addon (Updated 09.12.26)
+	* Adds optional HQ weapon sounds variant, alternative Chaingun firing sound, weapon switch sounds and some others
+* Alternative Chainsaw Blood (Updated 17.09.26)
+	* Replaces blood spots on Chainsaw graphics with more transparent ones. May look better but doesn't work well with more darker blood colors from mods
+*  Vanilla Gloves (Updated 25.12.26)
+	* Replaces weapon sprites with ones with vanilla doom gloves, disabling the custom gloves color settings. You can get a gloves color similar to vanilla one inside mods' settings but it won't look that good sadly
