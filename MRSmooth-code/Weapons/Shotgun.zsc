@@ -590,7 +590,7 @@ Class MRIntWeaps_Shotgun: Shotgun
 			#### AAAA 1 {A_Overlayoffset(Lay1, .15, .05, WOF_ADD);A_BersShake(); A_SetTics(CRandom(1,2));}
 			Goto GunWait;
 		GunIdle3:
-			SH1G Y 1 A_OverlayMoveTo(Lay1, 0, 1, .9);
+			SH1G # 1 A_OverlayMoveTo(Lay1, 0, 1, .9);
 			SH1G Z 1 {
 				A_Overlay(LHand, "LHandIdle");
 				A_OverlayPivot(Lay1, .5, 1);
@@ -668,7 +668,8 @@ Class MRIntWeaps_Shotgun: Shotgun
 			}
 			#### # 0 A_StartSound(invoker.SndReady, CHAN_AUTO, volume:.6, pitch:CFRandom(.8, 1));
 			Stop;
-			
+		
+		
 		GunFire:
 			SH1G # 0 {
 				invoker.Catch = false;
@@ -931,11 +932,12 @@ Class MRIntWeaps_Shotgun: Shotgun
 				Player.GetPSprite(Lay1).Y *= .4;
 				Player.GetPSprite(Lay1).Rotation *= .4;
 			}
-			#### A 4{
+			#### A 1{
+				A_OverlayFlags(Lay1, PSPF_INTERPOLATE, !Player.GetPSprite(Lay1).FirstTic);
 				A_OverlayPivot(Lay1, .5, 0);
 				A_OverlayScale(Lay1, 1, 1, WOF_INTERPOLATE);
 				A_OverlayOffset(Lay1, 0, 0, WOF_INTERPOLATE);
-				A_OverlayRotate(Lay1, 0, WOF_INTERPOLATE);
+				if(!MRIntW_WeaponSway || MRIntW_WeaponSwayStyle<1)A_OverlayRotate(Lay1, 0, WOF_INTERPOLATE);
 			}
 			Goto GunWait;
 			
@@ -1356,7 +1358,9 @@ Class MRIntWeaps_Shotgun: Shotgun
 					A_OverlayScale(Lay1, 1+BobZ, 1+BobZ, WOF_INTERPOLATE);
 					A_OverlayFlags(Lay1, PSPF_INTERPOLATE, true);
 				}
+				Vector2 Ofst = (Player.GetPSprite(PSP_WEAPON).X, Player.GetPSprite(PSP_WEAPON).Y);
 				A_WeaponReady();
+				A_OverlayOffset(PSP_WEAPON, Ofst.X, Ofst.Y);
 			}
 			Wait;
 		Fire:
@@ -1410,25 +1414,31 @@ Class MRIntWeaps_Shotgun: Shotgun
 		if(CVa%2==1){
 			Bool Bers = (GetCVar("MRIntW_BersShake")>1 && FindInventory("PowerStrength"))||(Health<20 && GetCVar("MRIntW_LowHealthShake"));
 			Float Mult = (Bers?2:1);
-			if(invoker.BobState>=0){
-				A_OverlayOffset(Lay, CFRandom(-.005, .015)*Mult, CFRandom(.01, .02)*Mult, WOF_ADD);
-				if(invoker.BobState>90||Player.GetPSprite(Lay).Y>1.35){invoker.BobState = -invoker.BobState;}
-				else invoker.BobState+=Mult;
+			
+			invoker.BobState++;
+			if(Bers)invoker.BobState += CRandom(2, 5);
+			if(invoker.BobState>360)invoker.BobState %= 360;
+			
+			A_OverlayMoveTo(Lay, .25*Sin(invoker.BobState), 1.5*Sin(invoker.BobState), .9);
+			
+			if(MRIntW_BobRangeZ==0){
+				A_OverlayPivot(Lay, .2, .3);
+				Double Targ = 1+Sin(invoker.BobState)*.25;
+				Player.GetPSprite(Lay).Scale.Y = Player.GetPSprite(Lay).Scale.X = Targ+(Player.GetPSprite(Lay).Scale.X-Targ)*.95;
 			}
-			else {
-				A_OverlayOffset(Lay, -CFRandom(-.005, .015)*Mult, -CFRandom(.01, .02)*Mult, WOF_ADD);
-				if(Player.GetPSprite(Lay).Y<0){A_OverlayOffset(Lay, 0, 0, WOF_INTERPOLATE);invoker.BobState = 0;}
-				else if(!(invoker.BobState>=-1&&Player.GetPSprite(Lay).Y>0))invoker.BobState+=Mult;
-			}
+			
 			if(Bers && GetAge()%2==0){//Shaking hand if got berserk
-				A_OverlayOffset(Lay, CFRandom(-.25, .25), 0, WOF_INTERPOLATE|WOF_KEEPY);
-				Player.GetPSprite(Lay).Y += CFRandom(-.25, .25);
-				if(Player.GetPSprite(Lay).Y<0){Player.GetPSprite(Lay).Y = 0;invoker.BobState = 0;}
-				if(Player.GetPSprite(Lay).Y>1.35){Player.GetPSprite(Lay).Y = 1.35;invoker.BobState = -90;}
+				A_OverlayOffset(Lay, CFRandom(-.25, .25), CFRandom(-.25, .25), WOF_ADD);
+				if(MRintW_BobRangeZ==0)A_OverlayScale(Lay, CFRandom(-.005, .005), CFRandom(-.005, .005), WOF_ADD);
 			}
 		}
-		
-		if(CVa>1)invoker.IdleDelay++;
+
+		if(CVa>1){
+			if(MRIntWeaps_Fist(FindInventory("MRIntWeaps_Fist"))){
+				if(abs(MRIntWeaps_Fist(FindInventory("MRIntWeaps_Fist")).CurSway.X)<.0001)invoker.IdleDelay++;
+				else invoker.IdleDelay = Min(0, invoker.IdleDelay);
+			}
+		}
 	}
 	
 	Action Void A_BersShake()
