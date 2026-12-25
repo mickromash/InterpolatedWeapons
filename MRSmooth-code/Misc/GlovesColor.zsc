@@ -109,12 +109,12 @@ Extend Class MRIntWeaps_Fist
 					
 					if(Owner.Player.ReadyWeapon is 'MRIntWeaps_Pistol'){
 						ACS_NamedExecuteWithResult("MRIntWeaps_GlovesColorRifle", GlovesFireLights.R*100/255*2, GlovesFireLights.G*100/255*2, GlovesFireLights.B*100/255*2, Owner.PlayerNumber() + 2800);
-						RifleGlovesTrans = Translation;
+						if(MRIntW_ColoredGloves)RifleGlovesTrans = Translation;
 					}
 					ACS_NamedExecuteWithResult("MRIntWeaps_GlovesColorPistol", GlovesFireLights.R*100/255*2, GlovesFireLights.G*100/255*2, GlovesFireLights.B*100/255*2, Owner.PlayerNumber() + 3000);
-					PistolGlovesTrans = Translation;
+					if(MRIntW_ColoredGloves)PistolGlovesTrans = Translation;
 					ACS_NamedExecuteWithResult("MRIntWeaps_GlovesColor", GlovesFireLights.R*100/255*2, GlovesFireLights.G*100/255*2, GlovesFireLights.B*100/255*2, Owner.PlayerNumber() + 2500);
-					GlovesTrans = Translation;
+					if(MRIntW_ColoredGloves)GlovesTrans = Translation;
 					}
 					Break;
 				Case 9://Rainbow
@@ -177,12 +177,12 @@ Extend Class MRIntWeaps_Fist
 					ACS_NamedExecuteWithResult("MRIntWeaps_GlovesShade", GlovesShades.R*100/255*2, GlovesShades.G*100/255*2, GlovesShades.B*100/255*2);
 					if(Owner.Player.ReadyWeapon is 'MRIntWeaps_Pistol'){
 						ACS_NamedExecuteWithResult("MRIntWeaps_GlovesColorRifle", GlovesLights.R*100/255*2, GlovesLights.G*100/255*2, GlovesLights.B*100/255*2, Owner.PlayerNumber() + 2800);
-						RifleGlovesTrans = Translation;
+						if(MRIntW_ColoredGloves)RifleGlovesTrans = Translation;
 					}
 					ACS_NamedExecuteWithResult("MRIntWeaps_GlovesColorPistol", GlovesLights.R*100/255*2, GlovesLights.G*100/255*2, GlovesLights.B*100/255*2, Owner.PlayerNumber() + 3000);
-					PistolGlovesTrans = Translation;
+					if(MRIntW_ColoredGloves)PistolGlovesTrans = Translation;
 					ACS_NamedExecuteWithResult("MRIntWeaps_GlovesColor", GlovesLights.R*100/255*2, GlovesLights.G*100/255*2, GlovesLights.B*100/255*2, Owner.PlayerNumber() + 2500);
-					GlovesTrans = Translation;
+					if(MRIntW_ColoredGloves)GlovesTrans = Translation;
 					}
 					Break;
 				Case 12://Light to dark
@@ -231,12 +231,12 @@ Extend Class MRIntWeaps_Fist
 					ACS_NamedExecuteWithResult("MRIntWeaps_GlovesShade", GlovesShades.R*100/255*2, GlovesShades.G*100/255*2, GlovesShades.B*100/255*2);
 					if(Owner.Player.ReadyWeapon is 'MRIntWeaps_Pistol'){
 						ACS_NamedExecuteWithResult("MRIntWeaps_GlovesColorRifle", GlovesLights.R*100/255*2, GlovesLights.G*100/255*2, GlovesLights.B*100/255*2, Owner.PlayerNumber() + 2800);
-						RifleGlovesTrans = Translation;
+						if(MRIntW_ColoredGloves)RifleGlovesTrans = Translation;
 					}
 					ACS_NamedExecuteWithResult("MRIntWeaps_GlovesColorPistol", GlovesLights.R*100/255*2, GlovesLights.G*100/255*2, GlovesLights.B*100/255*2, Owner.PlayerNumber() + 3000);
-					PistolGlovesTrans = Translation;
+					if(MRIntW_ColoredGloves)PistolGlovesTrans = Translation;
 					ACS_NamedExecuteWithResult("MRIntWeaps_GlovesColor", GlovesLights.R*100/255*2, GlovesLights.G*100/255*2, GlovesLights.B*100/255*2, Owner.PlayerNumber() + 2500);
-					GlovesTrans = Translation;
+					if(MRIntW_ColoredGloves)GlovesTrans = Translation;
 					}
 					Break;
 				Case 13://Last actor dealed damaged
@@ -327,12 +327,12 @@ Extend Class MRIntWeaps_Fist
 					ACS_NamedExecuteWithResult("MRIntWeaps_GlovesShade", GlovesShades.R*100/255*2, GlovesShades.G*100/255*2, GlovesShades.B*100/255*2);
 					if(Owner.Player.ReadyWeapon is 'MRIntWeaps_Pistol'){
 						ACS_NamedExecuteWithResult("MRIntWeaps_GlovesColorRifle", GlovesLights.R*100/255*2, GlovesLights.G*100/255*2, GlovesLights.B*100/255*2, Owner.PlayerNumber() + 2800);
-						RifleGlovesTrans = Translation;
+						if(MRIntW_ColoredGloves)RifleGlovesTrans = Translation;
 					}
 					ACS_NamedExecuteWithResult("MRIntWeaps_GlovesColorPistol", GlovesLights.R*100/255*2, GlovesLights.G*100/255*2, GlovesLights.B*100/255*2, Owner.PlayerNumber() + 3000);
-					PistolGlovesTrans = Translation;
+					if(MRIntW_ColoredGloves)PistolGlovesTrans = Translation;
 					ACS_NamedExecuteWithResult("MRIntWeaps_GlovesColor", GlovesLights.R*100/255*2, GlovesLights.G*100/255*2, GlovesLights.B*100/255*2, Owner.PlayerNumber() + 2500);
-					GlovesTrans = Translation;
+					if(MRIntW_ColoredGloves)GlovesTrans = Translation;
 					}
 					Break;
 				Case 15://Display health
@@ -388,12 +388,12 @@ Extend Class MRIntWeaps_Fist
 					ACS_NamedExecuteWithResult("MRIntWeaps_GlovesShade", GlovesShades.R*100/255*2, GlovesShades.G*100/255*2, GlovesShades.B*100/255*2);
 					if(Owner.Player.ReadyWeapon is 'MRIntWeaps_Pistol'){
 						ACS_NamedExecuteWithResult("MRIntWeaps_GlovesColorRifle", GlovesLights.R*100/255*2, GlovesLights.G*100/255*2, GlovesLights.B*100/255*2, Owner.PlayerNumber() + 2800);
-						RifleGlovesTrans = Translation;
+						if(MRIntW_ColoredGloves)RifleGlovesTrans = Translation;
 					}
 					ACS_NamedExecuteWithResult("MRIntWeaps_GlovesColorPistol", GlovesLights.R*100/255*2, GlovesLights.G*100/255*2, GlovesLights.B*100/255*2, Owner.PlayerNumber() + 3000);
-					PistolGlovesTrans = Translation;
+					if(MRIntW_ColoredGloves)PistolGlovesTrans = Translation;
 					ACS_NamedExecuteWithResult("MRIntWeaps_GlovesColor", GlovesLights.R*100/255*2, GlovesLights.G*100/255*2, GlovesLights.B*100/255*2, Owner.PlayerNumber() + 2500);
-					GlovesTrans = Translation;
+					if(MRIntW_ColoredGloves)GlovesTrans = Translation;
 					}
 					Break;
 				Case 17://Display armor
@@ -445,12 +445,12 @@ Extend Class MRIntWeaps_Fist
 					ACS_NamedExecuteWithResult("MRIntWeaps_GlovesShade", GlovesShades.R*100/255*2, GlovesShades.G*100/255*2, GlovesShades.B*100/255*2);
 					if(Owner.Player.ReadyWeapon is 'MRIntWeaps_Pistol'){
 						ACS_NamedExecuteWithResult("MRIntWeaps_GlovesColorRifle", GlovesLights.R*100/255*2, GlovesLights.G*100/255*2, GlovesLights.B*100/255*2, Owner.PlayerNumber() + 2800);
-						RifleGlovesTrans = Translation;
+						if(MRIntW_ColoredGloves)RifleGlovesTrans = Translation;
 					}
 					ACS_NamedExecuteWithResult("MRIntWeaps_GlovesColorPistol", GlovesLights.R*100/255*2, GlovesLights.G*100/255*2, GlovesLights.B*100/255*2, Owner.PlayerNumber() + 3000);
-					PistolGlovesTrans = Translation;
+					if(MRIntW_ColoredGloves)PistolGlovesTrans = Translation;
 					ACS_NamedExecuteWithResult("MRIntWeaps_GlovesColor", GlovesLights.R*100/255*2, GlovesLights.G*100/255*2, GlovesLights.B*100/255*2, Owner.PlayerNumber() + 2500);
-					GlovesTrans = Translation;
+					if(MRIntW_ColoredGloves)GlovesTrans = Translation;
 					}
 					Break;
 				Case 18://Display ammo
@@ -491,12 +491,12 @@ Extend Class MRIntWeaps_Fist
 					ACS_NamedExecuteWithResult("MRIntWeaps_GlovesShade", GlovesShades.R*100/255*2, GlovesShades.G*100/255*2, GlovesShades.B*100/255*2);
 					if(Owner.Player.ReadyWeapon is 'MRIntWeaps_Pistol'){
 						ACS_NamedExecuteWithResult("MRIntWeaps_GlovesColorRifle", GlovesLights.R*100/255*2, GlovesLights.G*100/255*2, GlovesLights.B*100/255*2, Owner.PlayerNumber() + 2800);
-						RifleGlovesTrans = Translation;
+						if(MRIntW_ColoredGloves)RifleGlovesTrans = Translation;
 					}
 					ACS_NamedExecuteWithResult("MRIntWeaps_GlovesColorPistol", GlovesLights.R*100/255*2, GlovesLights.G*100/255*2, GlovesLights.B*100/255*2, Owner.PlayerNumber() + 3000);
-					PistolGlovesTrans = Translation;
+					if(MRIntW_ColoredGloves)PistolGlovesTrans = Translation;
 					ACS_NamedExecuteWithResult("MRIntWeaps_GlovesColor", GlovesLights.R*100/255*2, GlovesLights.G*100/255*2, GlovesLights.B*100/255*2, Owner.PlayerNumber() + 2500);
-					GlovesTrans = Translation;
+					if(MRIntW_ColoredGloves)GlovesTrans = Translation;
 					}
 					Break;
 				Case 25://Powerups
@@ -557,12 +557,12 @@ Extend Class MRIntWeaps_Fist
 					ACS_NamedExecuteWithResult("MRIntWeaps_GlovesShade", GlovesShades.R*100/255*2, GlovesShades.G*100/255*2, GlovesShades.B*100/255*2);
 					if(Owner.Player.ReadyWeapon is 'MRIntWeaps_Pistol'){
 						ACS_NamedExecuteWithResult("MRIntWeaps_GlovesColorRifle", GlovesLights.R*100/255*2, GlovesLights.G*100/255*2, GlovesLights.B*100/255*2, Owner.PlayerNumber() + 2800);
-						RifleGlovesTrans = Translation;
+						if(MRIntW_ColoredGloves)RifleGlovesTrans = Translation;
 					}
 					ACS_NamedExecuteWithResult("MRIntWeaps_GlovesColorPistol", GlovesLights.R*100/255*2, GlovesLights.G*100/255*2, GlovesLights.B*100/255*2, Owner.PlayerNumber() + 3000);
-					PistolGlovesTrans = Translation;
+					if(MRIntW_ColoredGloves)PistolGlovesTrans = Translation;
 					ACS_NamedExecuteWithResult("MRIntWeaps_GlovesColor", GlovesLights.R*100/255*2, GlovesLights.G*100/255*2, GlovesLights.B*100/255*2, Owner.PlayerNumber() + 2500);
-					GlovesTrans = Translation;
+					if(MRIntW_ColoredGloves)GlovesTrans = Translation;
 					}
 					Break;
 				
@@ -723,12 +723,12 @@ Extend Class MRIntWeaps_Fist
 					ACS_NamedExecuteWithResult("MRIntWeaps_GlovesShade", GlovesShades.R*100/255*2, GlovesShades.G*100/255*2, GlovesShades.B*100/255*2);
 					if(Owner.Player.ReadyWeapon is 'MRIntWeaps_Pistol'){
 						ACS_NamedExecuteWithResult("MRIntWeaps_GlovesColorRifle", GlovesLights.R*100/255*2, GlovesLights.G*100/255*2, GlovesLights.B*100/255*2, Owner.PlayerNumber() + 2800);
-						RifleGlovesTrans = Translation;
+						if(MRIntW_ColoredGloves)RifleGlovesTrans = Translation;
 					}
 					ACS_NamedExecuteWithResult("MRIntWeaps_GlovesColorPistol", GlovesLights.R*100/255*2, GlovesLights.G*100/255*2, GlovesLights.B*100/255*2, Owner.PlayerNumber() + 3000);
-					PistolGlovesTrans = Translation;
+					if(MRIntW_ColoredGloves)PistolGlovesTrans = Translation;
 					ACS_NamedExecuteWithResult("MRIntWeaps_GlovesColor", GlovesLights.R*100/255*2, GlovesLights.G*100/255*2, GlovesLights.B*100/255*2, Owner.PlayerNumber() + 2500);
-					GlovesTrans = Translation;
+					if(MRIntW_ColoredGloves)GlovesTrans = Translation;
 					}
 					Break;
 			}
@@ -748,21 +748,21 @@ Extend Class MRIntWeaps_Fist
 				GlovesLights = CVar.GetCVar("MRIntW_GlovesColorLight", Owner.Player).GetInt();
 				if(GlovesColor<7){
 					ACS_NamedExecuteWithResult("MRIntWeaps_GlovesColorPressetRifle", GlovesColor, Owner.PlayerNumber() + 2800);
-					RifleGlovesTrans = Translation;
+					if(MRIntW_ColoredGloves)RifleGlovesTrans = Translation;
 					ACS_NamedExecuteWithResult("MRIntWeaps_GlovesColorPressetPistol", GlovesColor, Owner.PlayerNumber() + 3000);
-					PistolGlovesTrans = Translation;
+					if(MRIntW_ColoredGloves)PistolGlovesTrans = Translation;
 					ACS_NamedExecuteWithResult("MRIntWeaps_GlovesColorPresset", GlovesColor, Owner.PlayerNumber() + 2500);
 				}
 				else {
 					if(Owner.Player.ReadyWeapon is 'MRIntWeaps_Pistol'){
 						ACS_NamedExecuteWithResult("MRIntWeaps_GlovesColorRifle", GlovesLights.R*100/255*2, GlovesLights.G*100/255*2, GlovesLights.B*100/255*2, Owner.PlayerNumber() + 2800);
-						RifleGlovesTrans = Translation;
+						if(MRIntW_ColoredGloves)RifleGlovesTrans = Translation;
 					}
 					ACS_NamedExecuteWithResult("MRIntWeaps_GlovesColorPistol", GlovesLights.R*100/255*2, GlovesLights.G*100/255*2, GlovesLights.B*100/255*2, Owner.PlayerNumber() + 3000);
-					PistolGlovesTrans = Translation;
+					if(MRIntW_ColoredGloves)PistolGlovesTrans = Translation;
 					ACS_NamedExecuteWithResult("MRIntWeaps_GlovesColor", GlovesLights.R*100/255*2, GlovesLights.G*100/255*2, GlovesLights.B*100/255*2, Owner.PlayerNumber() + 2500);
 				}
-				GlovesTrans = Translation;
+				if(MRIntW_ColoredGloves)GlovesTrans = Translation;
 			}
 			
 		}
