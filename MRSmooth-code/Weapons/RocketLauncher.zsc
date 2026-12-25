@@ -481,15 +481,15 @@ class MRIntWeaps_RocketLauncher : RocketLauncher
 				A_OverlayRotate(LayRocket, Player.GetPSprite(LayHand).Rotation +48, WOF_INTERPOLATE);
 			}
 		FlexRocket:
-			#### ##### 1 {
-				A_OverlayMoveTo(LayHand, -17, 20, .7);
+			#### ###### 1 {
+				A_OverlayMoveTo(LayHand, -17, 40, .8);
 				Player.GetPSprite(LayHand).Rotation = -14+(Player.GetPSprite(LayHand).RotatioN+14)*.7;
 				
 				A_OverlayOffset(LayRocket, Player.GetPSprite(LayHand).X + 73, Player.GetPSprite(LayHand).Y + 140, WOF_INTERPOLATE);
 				A_OverlayRotate(LayRocket, Player.GetPSprite(LayHand).Rotation +48, WOF_INTERPOLATE);
 			}
 			#### # 1 {
-				A_OverlayOffset(LayHand, 2, -10, WOF_ADD);
+				A_OverlayOffset(LayHand, 2, -20, WOF_ADD);
 				
 				A_OverlayOffset(LayRocket, Player.GetPSprite(LayHand).X + 73, Player.GetPSprite(LayHand).Y + 140, WOF_INTERPOLATE);
 			}
@@ -772,6 +772,7 @@ class MRIntWeaps_RocketLauncher : RocketLauncher
 			}
 			Stop;
 		
+		
 		GunShowingHand:
 			MI1G A 0 {
 				if(!Player.FindPSprite(LayHand))A_Overlay(LayHand, "HandShowing");
@@ -871,7 +872,9 @@ class MRIntWeaps_RocketLauncher : RocketLauncher
 					A_OverlayScale(Lay1, 1+BobZ, 1+BobZ, WOF_INTERPOLATE);
 					A_OverlayFlags(Lay1, PSPF_INTERPOLATE, !Player.GetPSprite(Lay1).FirstTic);
 				}
+				Vector2 Ofst = (Player.GetPSprite(PSP_WEAPON).X, Player.GetPSprite(PSP_WEAPON).Y);
 				A_WeaponReady();
+				A_OverlayOffset(PSP_WEAPON, Ofst.X, Ofst.Y);
 			}
 			Wait;
 		Fire:
@@ -904,7 +907,14 @@ class MRIntWeaps_RocketLauncher : RocketLauncher
 				
 				if(CountInv(invoker.AmmoType1)<1 && MRIntW_ReloadAnims%2==1)invoker.Reload = true;
 			}
-			#### A 6 {if(!GetCVar("MRIntW_InstantFire"))A_SetTics(0);else if(Player.GetPSprite(Lay1).Tics<4)A_WeaponReady(WRF_NOFIRE);}
+			#### A 6 {
+				if(!GetCVar("MRIntW_InstantFire"))A_SetTics(0);
+				else if(Player.GetPSprite(Lay1).Tics<4){
+					Vector2 Ofst = (Player.GetPSprite(PSP_WEAPON).X, Player.GetPSprite(PSP_WEAPON).Y);
+					A_WeaponReady(WRF_NOFIRE);
+					A_OverlayOffset(PSP_WEAPON, Ofst.X, Ofst.Y);
+				}
+			}
 			#### B 0 A_ReFire();
 			Goto Ready;	
 		Flash:
@@ -925,21 +935,22 @@ class MRIntWeaps_RocketLauncher : RocketLauncher
 		if(CVa%2==1){
 			Bool Bers = (GetCVar("MRIntW_BersShake")>1 && FindInventory("PowerStrength"))||(Health<20 && GetCVar("MRIntW_LowHealthShake"));
 			Float Mult = (Bers?2:1);
-			if(invoker.BobState>=0){
-				A_OverlayOffset(Lay, CFRandom(-.005, .015)*Mult, CFRandom(.01, .02)*Mult, WOF_ADD);
-				if(invoker.BobState>90||Player.GetPSprite(Lay).Y>1.35){invoker.BobState = -invoker.BobState;}
-				else invoker.BobState+=Mult;
+			
+			invoker.BobState++;
+			if(Bers)invoker.BobState += CRandom(2, 5);
+			if(invoker.BobState>360)invoker.BobState %= 360;
+			
+			A_OverlayMoveTo(Lay, .25*Sin(invoker.BobState), 1.5*Sin(invoker.BobState), .9);
+			
+			if(MRIntW_BobRangeZ==0){
+				A_OverlayPivot(Lay, .2, .3);
+				Double Targ = 1+Sin(invoker.BobState)*.25;
+				Player.GetPSprite(Lay).Scale.Y = Player.GetPSprite(Lay).Scale.X = Targ+(Player.GetPSprite(Lay).Scale.X-Targ)*.95;
 			}
-			else {
-				A_OverlayOffset(Lay, -CFRandom(-.005, .015)*Mult, -CFRandom(.01, .02)*Mult, WOF_ADD);
-				if(Player.GetPSprite(Lay).Y<0){A_OverlayOffset(Lay, 0, 0, WOF_INTERPOLATE);invoker.BobState = 0;}
-				else if(!(invoker.BobState>=-1&&Player.GetPSprite(Lay).Y>0))invoker.BobState+=Mult;
-			}
+			
 			if(Bers && GetAge()%2==0){//Shaking hand if got berserk
-				A_OverlayOffset(Lay, CFRandom(-.25, .25), 0, WOF_INTERPOLATE|WOF_KEEPY);
-				Player.GetPSprite(Lay).Y += CFRandom(-.25, .25);
-				if(Player.GetPSprite(Lay).Y<0){Player.GetPSprite(Lay).Y = 0;invoker.BobState = 0;}
-				if(Player.GetPSprite(Lay).Y>1.35){Player.GetPSprite(Lay).Y = 1.35;invoker.BobState = -90;}
+				A_OverlayOffset(Lay, CFRandom(-.25, .25), CFRandom(-.25, .25), WOF_ADD);
+				if(MRintW_BobRangeZ==0)A_OverlayScale(Lay, CFRandom(-.005, .005), CFRandom(-.005, .005), WOF_ADD);
 			}
 		}
 		
