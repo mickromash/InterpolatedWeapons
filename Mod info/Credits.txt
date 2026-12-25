@@ -40,6 +40,7 @@ Hideous destructor mod
 SmoothBlood mod
 Doom Delta mod
 Doom Deluxe mod
+Led's Generic Weapon Mod
 
 Bioshock
 Bioshock Infinite
