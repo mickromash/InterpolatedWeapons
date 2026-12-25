@@ -255,7 +255,7 @@ Class MRIntWeaps_MonsterProjectileParticles: MRIntWeaps_ActorEffects
 		PAmnt = MRIntW_MonsterParticlesAmount;
 		
 		if(PAmnt<=0)Return;
-		
+				
 		if(Type==6){
 			if(!Master){
 				MasterDeath();
@@ -265,7 +265,7 @@ Class MRIntWeaps_MonsterProjectileParticles: MRIntWeaps_ActorEffects
 		}
 		
 		if(!Master){Destroy();Return;}
-		
+				
 		if(Type>6){
 			if(Master.Health>0)MasterTick();
 			else MasterDeath();
@@ -291,10 +291,10 @@ Class MRIntWeaps_MonsterProjectileParticles: MRIntWeaps_ActorEffects
 			if(Type>6)GotHit = Master.Target;
 			else {
 				if(Master.BlockingMobj)GotHit = Master.BlockingMobj;
-				else {
+				/*else {
 					if(Master.Target)GotHit = Master.Target.Target;
 					if(GotHit && Master.Distance2D(GotHit)>GotHit.Radius*2+Master.Radius)GotHit = Null;
-				}
+				}*/
 				if(GotHit){
 					HitPlace = Master.Pos - GotHit.Pos;
 				}
