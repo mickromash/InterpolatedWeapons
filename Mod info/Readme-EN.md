@@ -352,5 +352,5 @@ No AI was used for any assets of the mod too.
 	* Adds optional HQ weapon sounds variant, alternative Chaingun firing sound, weapon switch sounds and some others
 * Alternative Chainsaw Blood (Updated 17.09.26)
 	* Replaces blood spots on Chainsaw graphics with more transparent ones. May look better but doesn't work well with more darker blood colors from mods
-*  Vanilla Gloves (Updated 25.12.26)
+*  Vanilla Gloves (Updated 31.12.26)
 	* Replaces weapon sprites with ones with vanilla doom gloves, disabling the custom gloves color settings. You can get a gloves color similar to vanilla one inside mods' settings but it won't look that good sadly
